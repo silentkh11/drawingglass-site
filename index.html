@@ -92,13 +92,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 .modes{display:flex;flex-wrap:wrap;gap:8px}
 .modes button{font:600 15px "Archivo",sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .modes button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.lab{display:grid;gap:14px}
+.lab{display:grid;gap:14px;container-type:inline-size}
 #phys{width:100%;height:320px;border-radius:12px;background:var(--tint)}
 .ctrls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}
 .ctrls label{display:grid;gap:4px;font-size:14.5px;color:var(--muted)}
 .ctrls output{font-weight:700;color:var(--ink);white-space:nowrap}
 input[type=range]{width:100%;height:28px;accent-color:var(--red);cursor:pointer}
-.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@container (min-width:600px){.read{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .read div{background:var(--tint);border-radius:10px;padding:10px 12px}
 .read span{display:block;font-size:13px;color:var(--muted)}
 .read b{font-size:clamp(18px,2.4vw,24px);font-stretch:110%;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -158,6 +159,11 @@ body.inking{user-select:none;-webkit-user-select:none}
 .now{font-family:"Caveat",cursive;font-weight:700;color:var(--red);font-size:1.25em;display:inline-block;transform:rotate(-5deg);margin:0 6px 0 10px;opacity:0;transition:opacity .5s .7s}
 .now.shown{opacity:1}
 @media(prefers-reduced-motion:reduce){.callout,.now{transition:none}}
+/* Margin doodles: the board's dot grid behind each light section, and a canvas of faint
+   felt-tip sketches that only ever draws in the space the content leaves empty. */
+.doodled{position:relative;background-image:radial-gradient(circle,rgba(43,69,217,.13) 1.3px,transparent 1.6px);background-size:26px 26px}
+.doodled>.wrap{position:relative;z-index:1}
+.doodle-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -990,6 +996,154 @@ if (!RM) {
   };
   requestAnimationFrame(tick);
 }
+}
+</script>
+<script>
+{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RED = '#E8392A', GREEN = '#0E8F5A', COBALT = '#2B45D9', INK = '#14151C';
+const HAND = 'Caveat, "Segoe Print", cursive';
+// ---- the sketches, each in its own little box of w x h units ----
+const circle = (cx, cy, r, a0 = 0, a1 = Math.PI * 2, n = 28) => { const q = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; q.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return q; };
+const arrow = (x1, y1, x2, y2) => { const a = Math.atan2(y2 - y1, x2 - x1); return [[[x1, y1], [x2, y2]], [[x2 - 11 * Math.cos(a - .5), y2 - 11 * Math.sin(a - .5)], [x2, y2], [x2 - 11 * Math.cos(a + .5), y2 - 11 * Math.sin(a + .5)]]]; };
+const txt = (str, size = 30) => ({ text: str, size });
+const SK = {
+  parabola: () => { const q = []; for (let x = 8; x <= 142; x += 6) q.push([x, 84 - 70 * (1 - ((x - 75) / 67) ** 2)]); return { w: 150, h: 92, lines: [[[0, 86], [150, 86]], q, circle(75, 12, 6)] }; },
+  spring: () => { const q = [[30, 6], [30, 16]]; for (let i = 0; i < 8; i++) q.push([i % 2 ? 46 : 14, 22 + i * 9]); q.push([30, 96], [30, 102]); return { w: 60, h: 132, lines: [[[8, 6], [52, 6]], q, [[14, 102], [46, 102], [46, 130], [14, 130], [14, 102]]] }; },
+  pendulum: () => ({ w: 120, h: 126, lines: [[[38, 4], [82, 4]], [[60, 4], [94, 100]], circle(97, 107, 10), circle(60, 4, 104, 1.95, 1.2, 14), [[60, 8], [60, 30]]] }),
+  forces: () => ({ w: 130, h: 110, lines: [[[42, 38], [82, 38], [82, 70], [42, 70], [42, 38]], ...arrow(82, 54, 124, 54), ...arrow(62, 70, 62, 106), ...arrow(42, 54, 8, 54)] }),
+  incline: () => ({ w: 150, h: 92, lines: [[[2, 90], [148, 90], [2, 8], [2, 90]], circle(148, 90, 30, Math.PI, Math.PI + 0.51, 8), [[44, 26], [66, 38], [56, 56], [34, 44], [44, 26]]] }),
+  classbox: () => ({ w: 116, h: 84, lines: [[[2, 2], [114, 2], [114, 82], [2, 82], [2, 2]], [[2, 26], [114, 26]], [[14, 44], [82, 44]], [[14, 62], [64, 62]], [[34, 14], [82, 14]]] }),
+  inherit: () => ({ w: 50, h: 96, lines: [[[25, 94], [25, 22]], [[11, 22], [25, 2], [39, 22], [11, 22]]] }),
+  decision: () => ({ w: 100, h: 64, lines: [[[50, 2], [98, 32], [50, 62], [2, 32], [50, 2]]] }),
+  database: () => { const top = circle(36, 12, 1, 0, Math.PI * 2, 24).map(([x, y]) => [36 + (x - 36) * 34, 12 + (y - 12) * 10]); const bot = circle(36, 80, 1, 0, Math.PI, 14).map(([x, y]) => [36 + (x - 36) * 34, 80 + (y - 80) * 10]); return { w: 72, h: 94, lines: [top, [[2, 12], [2, 80]], [[70, 12], [70, 80]], bot] }; },
+  sine: () => { const q = []; for (let x = 0; x <= 170; x += 5) q.push([x, 32 - 26 * Math.sin(x / 170 * Math.PI * 2.5)]); return { w: 170, h: 64, lines: [q, [[0, 32], [170, 32]]] }; },
+  axes: () => { const q = []; for (let x = -1; x <= 1.001; x += .1) q.push([70 + x * 60, 96 - 84 * x * x]); return { w: 140, h: 104, lines: [...arrow(70, 102, 70, 4), ...arrow(4, 96, 136, 96), q] }; },
+  ring: () => ({ w: 110, h: 60, lines: [circle(55, 30, 1, -2.4, -2.4 + Math.PI * 2.15, 34).map(([x, y]) => [55 + (x - 55) * 52, 30 + (y - 30) * 26])] }),
+  star: () => { const q = []; for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 14 : 34; q.push([36 + Math.cos(a) * r, 36 + Math.sin(a) * r]); } return { w: 72, h: 72, lines: [q] }; },
+  tick: () => ({ w: 70, h: 54, lines: [[[4, 28], [24, 50], [66, 4]]] }),
+  squiggle: () => { const q = []; for (let x = 0; x <= 150; x += 5) q.push([x, 12 + Math.sin(x / 9) * 8]); return { w: 150, h: 26, lines: [q] }; },
+  curl: () => ({ w: 110, h: 80, lines: [[[4, 70], [30, 30], [70, 14], [100, 30]], ...arrow(92, 22, 106, 40).slice(1)] })
+};
+const SETS = {
+  how: { ink: [RED, COBALT, GREEN], sk: ['ring', 'star', 'tick', 'squiggle', 'curl'], words: ['remember this!', 'exam!', '?!', 'ask about this', 'nice'] },
+  diagrams: { ink: [COBALT, INK], sk: ['classbox', 'inherit', 'decision', 'database', 'classbox', 'curl'], words: ['1..*', 'is a', 'has a', '«include»', '+ area(): float'] },
+  physics: { ink: [RED, COBALT], sk: ['parabola', 'spring', 'pendulum', 'forces', 'incline'], words: ['F = ma', 'v = u + at', 's = ut + ½at²', 'T = 2π√(L / g)', 'a = v² / r', 'p = mv'] },
+  graphs: { ink: [GREEN, COBALT], sk: ['sine', 'axes', 'squiggle', 'sine'], words: ['y = x²', 'dy/dx', '∫ f(x) dx', 'sin x', 'z = sin x · cos y'] },
+  price: { ink: [GREEN, RED], sk: ['star', 'tick', 'ring', 'squiggle'], words: ['free!', 'no ads', 'once, not monthly', 'nice'] },
+  faq: { ink: [RED, COBALT], sk: ['curl', 'ring', 'tick', 'star'], words: ['good question', '?', 'ok!', 'aha'] }
+};
+const DRAW = 1.5, FADE = 1.2;
+const boards = [];
+for (const id in SETS) {
+  const sec = document.getElementById(id); if (!sec) continue;
+  sec.classList.add('doodled');
+  const cv = document.createElement('canvas'); cv.className = 'doodle-cv'; cv.setAttribute('aria-hidden', 'true');
+  sec.prepend(cv);
+  boards.push({ sec, cv, cx: cv.getContext('2d'), set: SETS[id], slots: [], busy: [], on: false, W: 0, H: 0, n: 0 });
+}
+const meas = document.createElement('canvas').getContext('2d');
+function make(b) {
+  const set = b.set, pickWord = Math.random() < .4;
+  let d;
+  if (pickWord) {
+    const str = set.words[(Math.random() * set.words.length) | 0], size = 28 + Math.random() * 8;
+    meas.font = `700 ${size}px ${HAND}`;
+    d = { w: meas.measureText(str).width, h: size * 1.1, text: str, size, lines: [] };
+  } else d = SK[set.sk[(Math.random() * set.sk.length) | 0]]();
+  d.scale = d.text ? 1 : .8 + Math.random() * .45;
+  d.rot = (Math.random() - .5) * .22;
+  d.c = set.ink[(Math.random() * set.ink.length) | 0];
+  d.len = 0; for (const l of d.lines) for (let i = 1; i < l.length; i++) d.len += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]);
+  return d;
+}
+function overlaps(a, list) { return list.some(r => a.x < r.x + r.w && a.x + a.w > r.x && a.y < r.y + r.h && a.y + a.h > r.y); }
+function place(b, d) {
+  const w = d.w * d.scale + 24, h = d.h * d.scale + 24;
+  const taken = b.busy.concat(b.slots.filter(s => s.d).map(s => s.box));
+  for (let k = 0; k < 40; k++) {
+    const box = { x: 8 + Math.random() * (b.W - w - 16), y: 8 + Math.random() * (b.H - h - 16), w, h };
+    if (box.x < 0 || box.y < 0) return null;
+    if (!overlaps(box, taken)) return box;
+  }
+  return null;
+}
+function measure(b) {
+  const r = b.sec.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  b.W = Math.round(r.width); b.H = Math.round(r.height);
+  b.cv.width = b.W * dpr; b.cv.height = b.H * dpr; b.cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // everything that is content: a doodle may never sit under it
+  const blocks = b.sec.querySelectorAll('.wrap > *:not(.split), .split > *, .callout');
+  b.busy = [...blocks].map(el => { const q = el.getBoundingClientRect(); return { x: q.left - r.left - 18, y: q.top - r.top - 14, w: q.width + 36, h: q.height + 28 }; });
+  const free = b.W * b.H - b.busy.reduce((a, q) => a + q.w * q.h, 0);
+  b.n = Math.max(0, Math.min(9, Math.round(free / 55000)));
+  b.slots = Array.from({ length: b.n }, (_, i) => ({ d: null, wait: RM ? 0 : i * .9 }));
+}
+function spawn(b, s, now) {
+  const d = make(b), box = place(b, d);
+  if (!box) { s.d = null; s.wait = now + 1.5; return; }
+  s.d = d; s.box = box; s.t0 = now; s.hold = 5 + Math.random() * 5;
+}
+function sketch(cx, s, f) {
+  const d = s.d;
+  cx.save();
+  cx.translate(s.box.x + 12 + d.w * d.scale / 2, s.box.y + 12 + d.h * d.scale / 2);
+  cx.rotate(d.rot); cx.scale(d.scale, d.scale); cx.translate(-d.w / 2, -d.h / 2);
+  cx.strokeStyle = d.c; cx.fillStyle = d.c; cx.lineWidth = 3 / d.scale; cx.lineCap = 'round'; cx.lineJoin = 'round';
+  if (d.text) {
+    cx.font = `700 ${d.size}px ${HAND}`;
+    cx.beginPath(); cx.rect(-4, -10, (d.w + 8) * f, d.h + 20); cx.clip();
+    cx.fillText(d.text, 0, d.size * .85);
+  } else {
+    let left = d.len * f;
+    for (const l of d.lines) {
+      if (left <= 0) break;
+      cx.beginPath(); cx.moveTo(l[0][0], l[0][1]);
+      for (let i = 1; i < l.length && left > 0; i++) {
+        const sg = Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]), k = Math.min(1, left / sg);
+        cx.lineTo(L(l[i - 1][0], l[i][0], k), L(l[i - 1][1], l[i][1], k)); left -= sg;
+      }
+      cx.stroke();
+    }
+  }
+  cx.restore();
+}
+const L = (a, b, k) => a + (b - a) * k;
+const ease = p => 1 - (1 - p) ** 2;
+function paint(b, now) {
+  const cx = b.cx; cx.clearRect(0, 0, b.W, b.H);
+  for (const s of b.slots) {
+    if (!s.d) { if (now >= s.wait) spawn(b, s, now); if (!s.d) continue; }
+    const age = now - s.t0;
+    if (RM) { cx.globalAlpha = .36; sketch(cx, s, 1); continue; }
+    const end = DRAW + s.hold + FADE;
+    if (age > end) { s.d = null; s.wait = now + .6 + Math.random() * 1.6; continue; }
+    cx.globalAlpha = .36 * (age < DRAW + s.hold ? 1 : 1 - (age - DRAW - s.hold) / FADE);
+    sketch(cx, s, ease(Math.min(1, age / DRAW)));
+  }
+  cx.globalAlpha = 1;
+}
+const seen = new IntersectionObserver(es => es.forEach(e => { const b = boards.find(k => k.sec === e.target); if (b) b.on = e.isIntersecting; }));
+function setup() {
+  const now = performance.now() / 1000;
+  boards.forEach(b => { measure(b); b.slots.forEach(s => { s.wait = now + s.wait; }); if (RM) paint(b, now); });
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+  setup();
+  boards.forEach(b => seen.observe(b.sec));
+  if (RM) return;
+  let last = 0;
+  const tick = t => {
+    // thirty frames a second is plenty for ink that takes a second and a half to draw
+    if (t - last > 33) { last = t; const now = t / 1000; boards.forEach(b => { if (b.on) paint(b, now); }); }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+});
+let rt = 0;
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(setup, 200); });
+// the diagram card and the price card change height as they are used; re-measure then
+new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(setup, 200); }).observe(document.body);
 }
 </script>
 <script>
