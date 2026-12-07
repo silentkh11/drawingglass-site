@@ -80,7 +80,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;position:relative}
 .fig{position:relative}
 .fig svg{width:100%;height:auto}
-.pill{position:absolute;right:26px;top:26px;font:700 14px "Archivo",sans-serif;background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;transition:transform .15s,background .15s}
+.dg-tools{display:flex;justify-content:flex-end;gap:8px;margin-bottom:6px}
+.pill{font:700 14.5px "Archivo",sans-serif;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:9px 18px;min-height:40px;transition:transform .15s,background .15s}
+.pill.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+#dg{touch-action:pan-y}#dg .dnode{touch-action:none}#dg .dnode.held{filter:drop-shadow(0 8px 14px rgba(20,21,28,.22))}
+.dg-say{font-size:14.5px;color:var(--muted);min-height:1.5em;margin-top:10px}
 .pill.on{background:var(--red);transform:scale(.92)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .chip{font-size:14.5px;font-weight:600;border:2px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--muted);transition:all .25s}
@@ -141,14 +145,14 @@ body.inking{user-select:none;-webkit-user-select:none}
 .callout.shown{opacity:1;transform:rotate(-4deg)}
 .callout svg,.fig .callout svg{flex:none;width:auto;height:auto;max-width:none}
 /* Rooms: the one section that breaks the layout, full width and dark. */
-.rooms-dark{background:#0E1233;color:#fff;position:relative;overflow:hidden;min-height:620px}
+.rooms-dark{background:#0E1233;color:#fff;position:relative;overflow:hidden;min-height:700px}
 .rooms-dark .wrap{position:relative;z-index:2;pointer-events:none}
 .rooms-dark .copy{max-width:470px;pointer-events:auto}
 .rooms-dark .lead{color:#C9D3FF}
 .rooms-dark .copy li{color:#DCE3FF}
 .rooms-dark .copy li::before{border-color:#FFC83D}
 #roomcv{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-@media(max-width:860px){.rooms-dark{padding-bottom:420px}}
+@media(max-width:860px){.rooms-dark{padding-bottom:calc(70vw + 90px)}}
 /* The launch price, crossed out by hand. */
 .was{position:relative;display:inline-block;color:var(--muted);font-size:.62em}
 .now{font-family:"Caveat",cursive;font-weight:700;color:var(--red);font-size:1.25em;display:inline-block;transform:rotate(-5deg);margin:0 6px 0 10px;opacity:0;transition:opacity .5s .7s}
@@ -271,9 +275,10 @@ body.inking{user-select:none;-webkit-user-select:none}
       </ul>
     </div>
     <div class="card fig has-note">
-      <div class="callout" style="top:-50px;right:70px">press Align and watch<svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true"><path d="M2 6 C 24 4, 36 14, 38 34" fill="none" stroke="#E8392A" stroke-width="3" stroke-linecap="round"/><path d="M30 26 L38 35 L43 24" fill="none" stroke="#E8392A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <svg id="dg" viewBox="0 0 640 400" role="img" aria-label="Three class boxes start scattered, the Align button is pressed, and they glide into a tidy hierarchy with inheritance arrows, then the diagram exports to five formats."></svg>
-      <span class="pill" id="alignBtn">Align</span>
+      <div class="callout" style="top:-50px;right:60px">drag the boxes, then press Align<svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true"><path d="M2 6 C 24 4, 36 14, 38 34" fill="none" stroke="#E8392A" stroke-width="3" stroke-linecap="round"/><path d="M30 26 L38 35 L43 24" fill="none" stroke="#E8392A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="dg-tools"><button type="button" class="pill ghost" id="messBtn">Mess it up</button><button type="button" class="pill" id="alignBtn">Align</button></div>
+      <svg id="dg" viewBox="0 0 640 400" role="group" aria-label="A class diagram you can rearrange: drag the four boxes anywhere, then press Align to lay them out."></svg>
+      <p class="dg-say" id="dgSay" aria-live="polite">Person, Student, Teacher and Course. Move them around, the lines follow.</p>
       <div class="chips" id="chips"><span class="chip">PlantUML</span><span class="chip">draw.io</span><span class="chip">Mermaid</span><span class="chip">XMI</span><span class="chip">Visual Paradigm</span><span class="chip">PNG and SVG</span></div>
     </div>
   </div>
@@ -310,7 +315,7 @@ body.inking{user-select:none;-webkit-user-select:none}
   <canvas id="roomcv" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="copy">
-      <h2>Study <span class="mk" data-mk="under" data-c="yellow">together</span>, on the same board.</h2>
+      <h2>Study <span class="mk" data-mk="under" data-c="yellow">together,</span> on the same board.</h2>
       <p class="lead">On a call with your study group? Open a room, read out the six-letter code, and up to eight of you draw on the same board at once. Everyone's cursor shows their name.</p>
       <ul>
         <li>Everyone zooms and scrolls on their own, so nobody drags the view away from you.</li>
@@ -572,32 +577,87 @@ function inherit(cx, cy, px, py) {
   }, 3.4);
 }
 
-/* ---------- diagram that aligns itself ---------- */
+/* ---------- a diagram you move yourself, then Align ---------- */
 {
-  const svg = $('#dg');
+  const svg = $('#dg'), VW = 640, VH = 400;
   const nodes = [
-    { name: 'Person', rows: ['name: str', 'email: str'], w: 170, h: 94, head: 36, from: [430, 250], to: [235, 26] },
-    { name: 'Student', rows: ['id: int', 'enrol(course)'], w: 170, h: 94, head: 36, from: [24, 30], to: [70, 250] },
-    { name: 'Teacher', rows: ['office: str', 'grade(work)'], w: 170, h: 94, head: 36, from: [230, 150], to: [400, 250] }
+    { name: 'Person', rows: ['name: str', 'email: str'], x: 430, y: 270, to: [235, 14] },
+    { name: 'Student', rows: ['id: int', 'enrol(course)'], x: 24, y: 24, to: [40, 150] },
+    { name: 'Teacher', rows: ['office: str', 'grade(work)'], x: 240, y: 132, to: [430, 150] },
+    { name: 'Course', rows: ['title: str', 'credits: int'], x: 36, y: 282, to: [235, 292] }
   ];
-  svg.innerHTML = `<g id="dl"></g>` + nodes.map((n, i) => `<g id="dn${i}">${nodeSVG(n, false)}</g>`).join('');
-  const gs = nodes.map((n, i) => $('#dn' + i, svg)), dl = $('#dl', svg);
-  const pill = $('#alignBtn'), chips = [...document.querySelectorAll('#chips .chip')];
-  scene(svg, 9, t => {
-    const g = S(t, 2.0, 3.4), out = 1 - S(t, 8.3, 8.9);
-    const pos = nodes.map((n, i) => {
-      const pop = S(t, .1 + i * .25, .6 + i * .25) * out;
-      const x = L(n.from[0], n.to[0], g), y = L(n.from[1], n.to[1], g);
-      put(gs[i], x, y, pop, L(.86, 1, pop));
-      return [x, y];
+  nodes.forEach(n => { n.w = 170; n.h = 94; n.head = 36; });
+  // child -> parent for inheritance (the triangle sits on the parent); plain lines for the rest
+  const links = [[1, 0, 'is a'], [2, 0, 'is a'], [1, 3, 'takes'], [2, 3, 'teaches']];
+  svg.innerHTML = '<g id="dl"></g>' + nodes.map((n, i) => `<g class="dnode" data-i="${i}" style="cursor:grab">${nodeSVG(n, false)}</g>`).join('');
+  const dl = $('#dl', svg), gs = [...svg.querySelectorAll('.dnode')];
+  const alignBtn = $('#alignBtn'), messBtn = $('#messBtn'), say = $('#dgSay');
+  const chips = [...document.querySelectorAll('#chips .chip')];
+  function edge(n, tx, ty) {
+    const cx = n.x + n.w / 2, cy = n.y + n.h / 2, dx = tx - cx, dy = ty - cy;
+    const k = Math.min(Math.abs(n.w / 2 / (dx || 1e-6)), Math.abs(n.h / 2 / (dy || 1e-6)));
+    return [cx + dx * k, cy + dy * k];
+  }
+  function place() {
+    nodes.forEach((n, i) => gs[i].setAttribute('transform', `translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})`));
+    dl.innerHTML = links.map(([a, b, kind]) => {
+      const A = nodes[a], B = nodes[b];
+      const [x1, y1] = edge(A, B.x + B.w / 2, B.y + B.h / 2), [x2, y2] = edge(B, A.x + A.w / 2, A.y + A.h / 2);
+      if (Math.hypot(x2 - x1, y2 - y1) < 20) return '';
+      if (kind === 'is a') return inherit(x1, y1, x2, y2);
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="2.5"/>` +
+        `<text x="${mx}" y="${my - 7}" text-anchor="middle" class="code" font-size="13" fill="${INK}" stroke="#fff" stroke-width="5" paint-order="stroke">${kind}</text>`;
+    }).join('');
+  }
+  let glide = 0;
+  function glideTo(targets, then) {
+    cancelAnimationFrame(glide);
+    const from = nodes.map(n => [n.x, n.y]), t0 = performance.now();
+    const step = now => {
+      const p = RM ? 1 : E(C((now - t0) / 650));
+      nodes.forEach((n, i) => { n.x = L(from[i][0], targets[i][0], p); n.y = L(from[i][1], targets[i][1], p); });
+      place();
+      if (p < 1) glide = requestAnimationFrame(step); else if (then) then();
+    };
+    glide = requestAnimationFrame(step);
+  }
+  function unlit() { chips.forEach(c => c.classList.remove('lit')); }
+  alignBtn.addEventListener('click', () => {
+    unlit();
+    alignBtn.classList.add('on'); setTimeout(() => alignBtn.classList.remove('on'), 180);
+    say.textContent = 'Aligning: parents on top, children underneath...';
+    glideTo(nodes.map(n => n.to), () => {
+      say.textContent = 'Done. In the app, this diagram now saves as any of these:';
+      chips.forEach((c, i) => setTimeout(() => c.classList.add('lit'), 120 * i));
     });
-    pill.classList.toggle('on', t > 1.5 && t < 2.0);
-    const lo = S(t, 3.0, 3.6) * out;
-    dl.style.opacity = lo;
-    const [p, a, b] = pos;
-    dl.innerHTML = lo > 0 ? inherit(a[0] + 85, a[1], p[0] + 85, p[1] + 94) + inherit(b[0] + 85, b[1], p[0] + 85, p[1] + 94) : '';
-    chips.forEach((c, i) => c.classList.toggle('lit', t > 4.0 + i * .6 && t < 8.6));
-  }, 7.9);
+  });
+  messBtn.addEventListener('click', () => {
+    unlit();
+    say.textContent = 'All yours. Drag them anywhere, then press Align again.';
+    glideTo(nodes.map(n => [Math.random() * (VW - n.w), Math.random() * (VH - n.h)]));
+  });
+  function at(e) { const q = svg.createSVGPoint(); q.x = e.clientX; q.y = e.clientY; return q.matrixTransform(svg.getScreenCTM().inverse()); }
+  let held = null;
+  svg.addEventListener('pointerdown', e => {
+    const g = e.target.closest('.dnode'); if (!g) return;
+    cancelAnimationFrame(glide); unlit();
+    const n = nodes[+g.dataset.i], q = at(e);
+    held = { n, g, dx: q.x - n.x, dy: q.y - n.y };
+    g.setPointerCapture(e.pointerId); g.classList.add('held'); g.style.cursor = 'grabbing';
+    svg.append(g);
+    e.preventDefault();
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!held) return;
+    const q = at(e);
+    held.n.x = C(q.x - held.dx, 0, VW - held.n.w); held.n.y = C(q.y - held.dy, 0, VH - held.n.h);
+    place();
+    say.textContent = 'See the lines follow? Press Align when you have made a mess.';
+  });
+  const drop = () => { if (!held) return; held.g.classList.remove('held'); held.g.style.cursor = 'grab'; held = null; };
+  svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', drop);
+  place();
 }
 
 /* ---------- physics lab: closed-form motion ---------- */
@@ -726,46 +786,143 @@ function inherit(cx, cy, px, py) {
 
 /* ---------- a shared room, across the whole section ---------- */
 {
+  // Four people on one board. Ana brings a class diagram and ties it to Maya's
+  // physics; Maya works the incline out properly; Sam pastes the code and shows
+  // it is the same formula; you check the answer. Everything is drawn on a
+  // 720 x 560 board scaled into the space beside the text.
   const sec = $('#rooms'), cv = $('#roomcv'), cx = cv.getContext('2d');
-  const YEL = '#FFC83D', SKY = '#7DA2FF';
-  // Each person draws in a region to the right of the text (below it on a phone).
-  // Points are fractions of that region; 'h' is where the cursor waits off to the side.
-  const tri = [[.06, .92], [.56, .92], [.06, .5], [.06, .92]];
-  const ball = []; for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI * 2; ball.push([.14 + Math.cos(a) * .035, .44 + Math.sin(a) * .05]); }
-  const arrow = [[.82, .3], [.8, .4], [.72, .48], [.62, .56], [.5, .62]];
-  const tip = [[.54, .57], [.5, .62], [.56, .645]];
+  const VW = 720, VH = 560, PERIOD = 17;
+  const ANA = '#FF6B5B', MAYA = '#7DA2FF', SAM = '#3DDC97', YOU = '#FFC83D';
+  const HAND = '700 27px Caveat, "Segoe Print", cursive';
+  const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k];
+  // The incline: 30 degrees, high on the left, right angle bottom left.
+  const iA = [392, 96], iB = [392, 276], iC = [704, 276];
+  const len = Math.hypot(iC[0] - iA[0], iC[1] - iA[1]);
+  const dn = [(iC[0] - iA[0]) / len, (iC[1] - iA[1]) / len];      // down the slope
+  const nm = [dn[1], -dn[0]];                                        // away from the surface
+  const th = Math.atan2(iC[1] - iA[1], iC[0] - iA[0]);
+  const bc = add(add(iA, dn, len * .42), nm, 21);                    // the block's centre
+  const sq = [add(add(bc, dn, -20), nm, -20), add(add(bc, dn, 20), nm, -20), add(add(bc, dn, 20), nm, 20), add(add(bc, dn, -20), nm, 20)];
+  const force = (dir, l) => [bc, add(bc, dir, l)];
+  const arc = []; for (let i = 0; i <= 12; i++) { const a = Math.PI + th * i / 12; arc.push([iC[0] + Math.cos(a) * 50, iC[1] + Math.sin(a) * 50]); }
+  const ell = (x, y, rx, ry) => { const q = []; for (let i = 0; i <= 36; i++) { const a = -2.4 + i / 36 * Math.PI * 2.1; q.push([x + Math.cos(a) * rx, y + Math.sin(a) * ry]); } return q; };
+  const curve = (a, c, b) => { const q = []; for (let i = 0; i <= 20; i++) { const t = i / 20; q.push([L(L(a[0], c[0], t), L(c[0], b[0], t), t), L(L(a[1], c[1], t), L(c[1], b[1], t), t)]); } return q; };
+  const cards = {
+    body: { kind: 'class', name: 'Body', rows: ['mass: float', 'velocity: vector'], w: 170, h: 82 },
+    block: { kind: 'class', name: 'Block', rows: ['angle θ', 'friction μ', 'accel()'], w: 170, h: 100 },
+    code: { kind: 'code', w: 330, h: 128, lines: [
+      [['class ', '#C792EA'], ['Block', '#FFCB6B'], ['(Body):', '#D6DAF0']],
+      [['    def ', '#C792EA'], ['accel', '#82AAFF'], ['(self):', '#D6DAF0']],
+      [['        g = ', '#D6DAF0'], ['9.8', '#F78C6C']],
+      [['        return ', '#C792EA'], ['g * (sin(self.θ)', '#D6DAF0']],
+      [['            - self.μ * cos(self.θ))', '#D6DAF0']]] }
+  };
+  const EQ = [['θ = 30°,  μ = 0.2', 326], ['ma = mg sin θ − μ mg cos θ', 364], ['a = g (sin θ − μ cos θ)', 402], ['a = 9.8 (0.5 − 0.17) ≈ 3.2 m/s²', 440]];
   const people = [
-    { n: 'Ana', c: '#FF6B5B', strokes: [[tri, .4, 2.1], [ball, 2.3, 2.9]], h: [-.5, .7] },
-    { n: 'Sam', c: '#3DDC97', text: ['a = F / m', .52, .2, 2.6, 4.0], h: [1.1, -.1] },
-    { n: 'You', c: YEL, strokes: [[arrow, 4.2, 5.0], [tip, 5.05, 5.35]], h: [1.15, .9] },
-    { n: 'Maya', c: SKY, strokes: [[[[.5, .26], [.62, .28], [.74, .25], [.86, .27], [.95, .25]], 5.6, 6.3]], h: [-.6, .1] }
+    { n: 'Ana', c: ANA, home: [-200, 80], acts: [
+      { k: 'drag', card: 'body', from: [-300, 30], to: [40, 22], t: [.3, 1.5] },
+      { k: 'drag', card: 'block', from: [-300, 250], to: [40, 196], t: [1.8, 3.0] },
+      { k: 'line', pts: [[125, 196], [125, 120]], t: [3.2, 3.7] },
+      { k: 'line', pts: [[115, 120], [125, 104], [135, 120], [115, 120]], t: [3.7, 4.0] },
+      { k: 'line', pts: curve([212, 238], [330, 140], [bc[0] - 34, bc[1] - 6]), t: [8.4, 9.4], dash: true, head: true },
+      { k: 'text', str: 'this block!', x: 228, y: 166, t: [9.5, 10.4] }] },
+    { n: 'Maya', c: MAYA, home: [820, -40], acts: [
+      { k: 'line', pts: [iA, iC, iB, iA], t: [.6, 2.2] },
+      { k: 'line', pts: [...sq, sq[0]], t: [2.4, 3.0] },
+      { k: 'line', pts: force([0, 1], 72), t: [3.2, 3.6], head: true, label: ['mg', 10, 6] },
+      { k: 'line', pts: force(nm, 64), t: [3.7, 4.1], head: true, label: ['N', 8, -4] },
+      { k: 'line', pts: force([-dn[0], -dn[1]], 56), t: [4.2, 4.6], head: true, label: ['f', -16, -8] },
+      { k: 'line', pts: arc, t: [4.8, 5.1] },
+      { k: 'text', str: 'θ', x: iC[0] - 84, y: iC[1] - 6, t: [5.1, 5.3] },
+      ...EQ.map(([str, y], i) => ({ k: 'text', str, x: 392, y, t: [5.5 + i * 1.25, 6.6 + i * 1.25] }))] },
+    { n: 'Sam', c: SAM, home: [-180, 620], acts: [
+      { k: 'drag', card: 'code', from: [-120, 660], to: [16, 330], t: [4.4, 5.6] },
+      { k: 'line', pts: ell(214, 428, 120, 27), t: [10.6, 11.4] },
+      { k: 'line', pts: curve([336, 422], [362, 400], [386, 398]), t: [11.5, 11.8], head: true },
+      { k: 'text', str: 'same formula!', x: 28, y: 500, t: [11.9, 12.9] }] },
+    { n: 'You', c: YOU, home: [800, 600], acts: [
+      { k: 'ring', eq: 3, from: 'a = 9.8 (0.5 − 0.17) ', t: [13.2, 13.9] },
+      { k: 'text', str: 'nice ✓', x: 600, y: 500, t: [14.0, 14.7] }] }
   ];
-  let W = 0, H = 0, R = null, txtW = 0;
-  function region() {
-    const copy = $('.copy', sec).getBoundingClientRect(), box = sec.getBoundingClientRect();
-    if (W > 860) return { x: copy.right - box.left + 40, y: H * .14, w: W - (copy.right - box.left) - 80, h: H * .72 };
-    const top = copy.bottom - box.top + 30;
-    return { x: W * .06, y: top, w: W * .88, h: H - top - 40 };
-  }
+  let W = 0, H = 0, R = null, s = 1, ox = 0, oy = 0, dpr = 1;
   function fit() {
-    const r = sec.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+    const r = sec.getBoundingClientRect();
     if (Math.round(r.width) === W && Math.round(r.height) === H) return;
-    W = Math.round(r.width); H = Math.round(r.height);
-    cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    R = region();
+    W = Math.round(r.width); H = Math.round(r.height); dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr;
+    const copy = $('.copy', sec).getBoundingClientRect();
+    if (W > 860) { const x = copy.right - r.left + 30; R = { x, y: 70, w: W - x - 30, h: H - 110 }; }
+    else { const y = copy.bottom - r.top + 50; R = { x: 12, y, w: W - 24, h: H - y - 20 }; }
+    s = Math.min(R.w / VW, R.h / VH); ox = R.x + (R.w - VW * s) / 2; oy = R.y + (R.h - VH * s) / 2;
   }
-  const P = ([u, v]) => [R.x + u * R.w, R.y + v * R.h];
+  const V = ([x, y]) => [ox + x * s, oy + y * s];
+  const board = () => cx.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy);
+  const screen = () => cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   function partial(pts, f) {
-    const q = pts.map(P), seg = []; let tot = 0;
-    for (let i = 1; i < q.length; i++) { const d = Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); seg.push(d); tot += d; }
-    let left = tot * C(f); const out = [q[0]];
-    for (let i = 1; i < q.length && left > 0; i++) {
+    let tot = 0; const seg = [];
+    for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); tot += d; }
+    let left = tot * C(f); const out = [pts[0]];
+    for (let i = 1; i < pts.length && left > 0; i++) {
       const k = Math.min(1, left / seg[i - 1]); left -= seg[i - 1];
-      out.push([L(q[i - 1][0], q[i][0], k), L(q[i - 1][1], q[i][1], k)]);
+      out.push([L(pts[i - 1][0], pts[i][0], k), L(pts[i - 1][1], pts[i][1], k)]);
     }
     return out;
   }
-  function cursor(x, y, c, name, a) {
+  function head(a, b, c) {
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    cx.beginPath();
+    cx.moveTo(b[0] - 13 * Math.cos(ang - .45), b[1] - 13 * Math.sin(ang - .45)); cx.lineTo(b[0], b[1]);
+    cx.lineTo(b[0] - 13 * Math.cos(ang + .45), b[1] - 13 * Math.sin(ang + .45)); cx.stroke();
+  }
+  function drawCard(c, x, y) {
+    cx.save(); cx.translate(x, y);
+    if (c.kind === 'class') {
+      cx.fillStyle = '#fff'; cx.strokeStyle = '#14151C'; cx.lineWidth = 2.5;
+      cx.beginPath(); cx.roundRect(0, 0, c.w, c.h, 8); cx.fill();
+      cx.fillStyle = '#EEF1FF'; cx.beginPath(); cx.roundRect(0, 0, c.w, 32, [8, 8, 0, 0]); cx.fill();
+      cx.beginPath(); cx.roundRect(0, 0, c.w, c.h, 8); cx.stroke();
+      cx.beginPath(); cx.moveTo(0, 32); cx.lineTo(c.w, 32); cx.stroke();
+      cx.fillStyle = '#14151C'; cx.font = '700 15px Archivo, sans-serif'; cx.textAlign = 'center'; cx.fillText(c.name, c.w / 2, 22);
+      cx.textAlign = 'left'; cx.font = '13px Archivo, sans-serif'; cx.fillStyle = '#474C61';
+      c.rows.forEach((r, i) => cx.fillText(r, 12, 54 + i * 20));
+    } else {
+      cx.fillStyle = '#1B1F36'; cx.strokeStyle = 'rgba(255,255,255,.18)'; cx.lineWidth = 1.5;
+      cx.beginPath(); cx.roundRect(0, 0, c.w, c.h, 10); cx.fill(); cx.stroke();
+      cx.font = '14px Consolas, "Cascadia Mono", monospace';
+      c.lines.forEach((parts, i) => { let px = 14; for (const [t, col] of parts) { cx.fillStyle = col; cx.fillText(t, px, 28 + i * 21); px += cx.measureText(t).width; } });
+    }
+    cx.restore();
+  }
+  function act(a, f, col) {
+    // draws action `a` at progress f (0..1) and returns where the pen is
+    if (a.k === 'drag') {
+      const [x, y] = [L(a.from[0], a.to[0], E(f)), L(a.from[1], a.to[1], E(f))];
+      drawCard(cards[a.card], x, y); return [x + 40, y + 16];
+    }
+    cx.strokeStyle = col; cx.fillStyle = col; cx.lineWidth = 4.5; cx.lineCap = 'round'; cx.lineJoin = 'round';
+    if (a.k === 'line') {
+      const q = partial(a.pts, f);
+      cx.setLineDash(a.dash ? [10, 9] : []);
+      cx.beginPath(); q.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.stroke(); cx.setLineDash([]);
+      const tip = q[q.length - 1];
+      if (f >= 1 && a.head) head(a.pts[a.pts.length - 2], tip);
+      if (f >= 1 && a.label) { cx.font = HAND; cx.fillText(a.label[0], tip[0] + a.label[1], tip[1] + a.label[2]); }
+      return tip;
+    }
+    cx.font = HAND;
+    if (a.k === 'text') {
+      const w = cx.measureText(a.str).width;
+      cx.save(); cx.beginPath(); cx.rect(a.x - 4, a.y - 40, w * f + 6, 60); cx.clip(); cx.fillText(a.str, a.x, a.y); cx.restore();
+      return [a.x + w * f, a.y - 4];
+    }
+    if (a.k === 'ring') {
+      const [str, y] = EQ[a.eq], x0 = 392 + cx.measureText(a.from).width, w = cx.measureText(str).width - cx.measureText(a.from).width;
+      const q = partial(ell(x0 + w / 2, y - 9, w / 2 + 12, 22), f);
+      cx.beginPath(); q.forEach(([x, yy], i) => i ? cx.lineTo(x, yy) : cx.moveTo(x, yy)); cx.stroke();
+      return q[q.length - 1];
+    }
+  }
+  function cursor([x, y], c, name, a) {
     if (a <= 0) return;
     cx.globalAlpha = a; cx.save(); cx.translate(x, y);
     cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(0, 26); cx.lineTo(7, 19.5); cx.lineTo(12, 30); cx.lineTo(16.5, 28); cx.lineTo(11.5, 17.5); cx.lineTo(21, 17.5); cx.closePath();
@@ -775,58 +932,53 @@ function inherit(cx, cy, px, py) {
     cx.fillStyle = '#0E1233'; cx.fillText(name, 31, 43); cx.restore(); cx.globalAlpha = 1;
   }
   function frame(t) {
-    fit(); cx.clearRect(0, 0, W, H);
-    const out = 1 - S(t, 8.6, 9.3);
-    // a faint dot grid, and the room's name tag, top right
+    fit(); screen(); cx.clearRect(0, 0, W, H);
+    const out = 1 - S(t, PERIOD - 1.4, PERIOD - .6);
     cx.fillStyle = 'rgba(201,211,255,.13)';
     for (let x = 12; x < W; x += 26) for (let y = 12; y < H; y += 26) cx.fillRect(x, y, 2, 2);
     cx.font = '700 14px Archivo, sans-serif';
-    // on a phone the text fills the top, so the tag sits on the drawing area instead
-    const tag = 'Room K7Q2PX · 4 of 8', tw = cx.measureText(tag).width + 28, tx = W - tw - 24 - people.length * 24, ty = W > 860 ? 22 : R.y - 8;
+    const tag = 'Room K7Q2PX · 4 of 8', tw = cx.measureText(tag).width + 28, tx = W - tw - 24 - people.length * 24, ty = W > 860 ? 22 : R.y - 44;
     cx.fillStyle = 'rgba(255,255,255,.1)'; cx.beginPath(); cx.roundRect(tx, ty, tw, 32, 16); cx.fill();
     cx.fillStyle = '#fff'; cx.fillText(tag, tx + 14, ty + 21);
     people.forEach((p, i) => {
       const ax = tx + tw + 20 + i * 24, ay = ty + 16;
-      cx.fillStyle = p.c; cx.beginPath(); cx.arc(ax, ay, 12, 0, 7); cx.fill();
-      cx.strokeStyle = '#0E1233'; cx.lineWidth = 2.5; cx.stroke();
+      cx.fillStyle = p.c; cx.beginPath(); cx.arc(ax, ay, 12, 0, 7); cx.fill(); cx.strokeStyle = '#0E1233'; cx.lineWidth = 2.5; cx.stroke();
       cx.fillStyle = '#0E1233'; cx.font = '800 12px Archivo, sans-serif'; cx.textAlign = 'center'; cx.fillText(p.n[0], ax, ay + 4.5); cx.textAlign = 'left';
     });
-    cx.lineCap = 'round'; cx.lineJoin = 'round';
-    people.forEach(p => {
-      const home = P(p.h);
-      let pos = home, a0 = 99, a1 = 0;
-      cx.globalAlpha = out;
-      if (p.strokes) {
-        for (const [pts, s0, s1] of p.strokes) {
-          a0 = Math.min(a0, s0); a1 = Math.max(a1, s1);
-          const f = S(t, s0, s1);
-          if (f > 0) {
-            const q = partial(pts, f);
-            cx.strokeStyle = p.c; cx.lineWidth = 5; cx.beginPath(); q.forEach(([x, y], k) => k ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.stroke();
-            if (t < s1 + .15) pos = q[q.length - 1];
-          }
-          if (t < s0 && t > s0 - .7) pos = P(pts[0]);
-        }
-      } else {
-        const [str, u, v, s0, s1] = p.text; a0 = s0; a1 = s1;
-        cx.font = '700 ' + Math.max(34, Math.min(54, R.w * .09)) + 'px Caveat, cursive';
-        txtW = cx.measureText(str).width;
-        const [x, y] = P([u, v]), f = S(t, s0, s1);
-        cx.save(); cx.beginPath(); cx.rect(x - 4, y - 60, txtW * f + 6, 90); cx.clip();
-        cx.fillStyle = p.c; cx.fillText(str, x, y); cx.restore();
-        if (t > s0 - .7 && t < s1 + .15) pos = [x + txtW * f, y - 6];
+    // ink first, then every cursor on top of all of it
+    board(); cx.globalAlpha = out;
+    const pens = people.map(p => {
+      let pen = null, last = null, next = null;
+      for (const a of p.acts) {
+        const [t0, t1] = a.t;
+        if (t >= t0) { const q = act(a, t >= t1 ? 1 : (t - t0) / (t1 - t0), p.c); if (t <= t1 + .05) pen = q; last = { a, q }; }
+        else if (!next) next = a;
       }
-      cx.globalAlpha = 1;
-      // walk in from the side before drawing, drift a little after, leave at the end
-      const inn = S(t, a0 - .9, a0 - .1), back = S(t, a1 + .6, a1 + 1.6);
-      let x = L(home[0], pos[0], inn), y = L(home[1], pos[1], inn);
-      x = L(x, L(pos[0], home[0], .35), back); y = L(y, L(pos[1], home[1], .35), back);
-      cursor(x, y, p.c, p.n, Math.min(1, inn * 1.4) * out);
+      return { p, pen, last, next };
+    });
+    cx.globalAlpha = 1; screen();
+    pens.forEach(({ p, pen, last, next }) => {
+      const first = p.acts[0].t[0], end = p.acts[p.acts.length - 1].t[1];
+      let at;
+      if (pen) at = pen;
+      else if (!last) at = L2(p.home, startOf(p.acts[0]), S(t, first - 1, first - .1));
+      else if (next) at = L2(last.q, startOf(next), S(t, last.a.t[1], next.t[0]));
+      else at = L2(last.q, p.home, S(t, end + .8, end + 2.4));
+      const show = Math.min(1, S(t, first - 1, first - .4) * 1.4) * (1 - S(t, end + 1.6, end + 2.4)) * out;
+      cursor(V(at), p.c, p.n, show);
     });
   }
-  addEventListener('resize', () => { W = 0; if (RM) frame(7.5); });
-  document.fonts && document.fonts.ready.then(() => { W = 0; if (RM) frame(7.5); });
-  scene(sec, 9.6, frame, 7.5);
+  const L2 = (a, b, k) => [L(a[0], b[0], k), L(a[1], b[1], k)];
+  function startOf(a) {
+    if (a.k === 'drag') return [a.from[0] + 40, a.from[1] + 16];
+    if (a.k === 'line') return a.pts[0];
+    if (a.k === 'text') return [a.x, a.y - 4];
+    return [600, 440];
+  }
+  const still = () => { W = 0; frame(15.2); };
+  addEventListener('resize', () => { W = 0; if (RM) still(); });
+  document.fonts && document.fonts.ready.then(() => { W = 0; if (RM) still(); });
+  scene(sec, PERIOD, frame, 15.2);
 }
 
 if (!RM) {
@@ -913,12 +1065,16 @@ addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layAll, 150
 const cv = document.getElementById('glass-ink'), cx = cv.getContext('2d');
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const INKS = ['#E8392A', '#0E8F5A', '#2B45D9', '#FFC83D'];
-const NO_DRAW = 'a,button,input,select,textarea,summary,label,[data-store]';
+const NO_DRAW = 'a,button,input,select,textarea,summary,label,[data-store],#dg';
+// A full splash at most once every SPLASH_EVERY ms. Clicks in between still leave a
+// small dot, so the pen never feels dead, but fast clicking cannot pile splashes up.
+const SPLASH_EVERY = 3000, MAX_DROPS = 90;
+let lastSplash = -1e9;
 const HOLD = 1400, FADE = 900;
 let W = 0, H = 0, dpr = 1, strokes = [], drops = [], rings = [], live = null, raf = 0, pick = 0, dragged = false;
 
 function size() {
-  dpr = window.devicePixelRatio || 1; W = innerWidth; H = innerHeight;
+  dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   cx.setTransform(dpr, 0, 0, dpr, 0, 0); wake();
 }
@@ -936,8 +1092,14 @@ function path(pts) {
 }
 
 function splat(x, y) {
-  const c = INKS[pick++ % INKS.length];
+  const c = INKS[pick++ % INKS.length], now = performance.now();
   if (RM) return;
+  if (now - lastSplash < SPLASH_EVERY) {
+    drops.push({ x, y, vx: 0, vy: 0, r: 4.5, c, t0: now, blot: true, dot: true });
+    if (drops.length > MAX_DROPS) drops.splice(0, drops.length - MAX_DROPS);
+    wake(); return;
+  }
+  lastSplash = now;
   rings.push({ x, y, c, t0: performance.now(), wob: Math.random() * 6 });
   const n = 14 + (Math.random() * 8 | 0);
   for (let i = 0; i < n; i++) {
@@ -947,6 +1109,7 @@ function splat(x, y) {
                  t0: performance.now() });
   }
   drops.push({ x, y, vx: 0, vy: 0, r: 8, c, t0: performance.now(), blot: true });
+  if (drops.length > MAX_DROPS) drops.splice(0, drops.length - MAX_DROPS);
   wake();
 }
 
@@ -1004,7 +1167,10 @@ function lift() {
 }
 addEventListener('pointerup', lift);
 addEventListener('pointercancel', lift);
-addEventListener('click', e => { if (!dragged) splat(e.clientX, e.clientY); dragged = false; });
+addEventListener('click', e => { if (!dragged && !e.target.closest('#dg')) splat(e.clientX, e.clientY); dragged = false; });
+// Fast clicking on text was selecting words (the browser's double-click), which flashed
+// blue highlights across the page. Clicks are for ink here; single-click selection still works.
+addEventListener('mousedown', e => { if (e.detail > 1 && !e.target.closest(NO_DRAW)) e.preventDefault(); });
 size();
 }
 </script>
