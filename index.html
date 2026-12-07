@@ -40,7 +40,7 @@ nav .wrap{display:flex;align-items:center;gap:26px;height:64px}
 nav ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0}
 nav ul a{text-decoration:none;font-size:15px;opacity:.86}
 nav ul a:hover{opacity:1;text-decoration:underline;text-underline-offset:5px}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none;border:2px solid transparent;transition:transform .15s,background .15s}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none;border:2px solid transparent;transition:transform .15s,background .15s}
 .btn:hover{transform:translateY(-2px)}
 .btn.solid{background:#fff;color:var(--ink)}
 .btn.line{border-color:rgba(255,255,255,.7);color:#fff}
@@ -94,7 +94,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 .ctrls label{display:grid;gap:4px;font-size:14.5px;color:var(--muted)}
 .ctrls output{font-weight:700;color:var(--ink);white-space:nowrap}
 input[type=range]{width:100%;height:28px;accent-color:var(--red);cursor:pointer}
-.read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
 .read div{background:var(--tint);border-radius:10px;padding:10px 12px}
 .read span{display:block;font-size:13px;color:var(--muted)}
 .read b{font-size:clamp(18px,2.4vw,24px);font-stretch:110%;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -125,6 +125,35 @@ details p{padding:0 0 22px;color:var(--muted);max-width:70ch}
 footer{background:var(--cobalt-d);color:#C9D3FF;font-size:15px;padding:30px 0}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
 footer a{color:#fff;text-decoration:none}
+/* The page is the glass: the pointer is a felt-tip, a click flicks ink, a drag writes on the
+   glass and the ink fades. Fine pointers only; a phone keeps its own behaviour. */
+@media(pointer:fine){html,html *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M9 17L23 3l6 6-14 14zM9 17l6 6-12 6z' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linejoin='round'/%3E%3Cpath d='M9 17L23 3l6 6-14 14z' fill='%2314151C'/%3E%3Cpath d='M20 6l3-3 6 6-3 3z' fill='%23E8392A'/%3E%3Cpath d='M9 17l6 6-12 6z' fill='%23F3E6D0' stroke='%2314151C' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M5.6 24.4l2 2L3 29z' fill='%23E8392A'/%3E%3C/svg%3E") 3 29,auto!important}}
+#glass-ink{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+body.inking{user-select:none;-webkit-user-select:none}
+@media(pointer:coarse){.draw-hint{display:none!important}}
+.draw-hint{font-family:"Caveat",cursive;font-weight:700;font-size:24px;color:#FFE08A;transform:rotate(-2deg);display:inline-block}
+/* Felt-tip marks on the page: drawn once, as each heading scrolls into view. */
+.mk{position:relative;display:inline-block;white-space:nowrap}
+.mk-ink{position:absolute;pointer-events:none;overflow:visible;z-index:1;max-width:none}
+.mk-ink path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.has-note{margin-top:58px}
+.callout{position:absolute;font:700 26px/1 "Caveat",cursive;color:var(--red);white-space:nowrap;opacity:0;transform:translateY(8px) rotate(-4deg);transition:opacity .6s,transform .6s;pointer-events:none;display:flex;align-items:flex-end;gap:4px}
+.callout.shown{opacity:1;transform:rotate(-4deg)}
+.callout svg,.fig .callout svg{flex:none;width:auto;height:auto;max-width:none}
+/* Rooms: the one section that breaks the layout, full width and dark. */
+.rooms-dark{background:#0E1233;color:#fff;position:relative;overflow:hidden;min-height:620px}
+.rooms-dark .wrap{position:relative;z-index:2;pointer-events:none}
+.rooms-dark .copy{max-width:470px;pointer-events:auto}
+.rooms-dark .lead{color:#C9D3FF}
+.rooms-dark .copy li{color:#DCE3FF}
+.rooms-dark .copy li::before{border-color:#FFC83D}
+#roomcv{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+@media(max-width:860px){.rooms-dark{padding-bottom:420px}}
+/* The launch price, crossed out by hand. */
+.was{position:relative;display:inline-block;color:var(--muted);font-size:.62em}
+.now{font-family:"Caveat",cursive;font-weight:700;color:var(--red);font-size:1.25em;display:inline-block;transform:rotate(-5deg);margin:0 6px 0 10px;opacity:0;transition:opacity .5s .7s}
+.now.shown{opacity:1}
+@media(prefers-reduced-motion:reduce){.callout,.now{transition:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -149,14 +178,15 @@ footer a{color:#fff;text-decoration:none}
 
 <header class="hero band" id="top">
   <div class="wrap hero-top">
-    <h1>Draw on top of anything on your screen.</h1>
+    <h1>Draw on top of <span class="mk" data-mk="under" data-c="yellow">anything</span> on your screen.</h1>
     <div class="hero-side">
-      <p class="lead">DrawingGlass lays a clear sheet over your Windows desktop. Circle what matters in a lecture, sketch a diagram and export it as real UML, check a physics answer, or share the board with your study group.</p>
+      <p class="lead">Press one key and your screen turns into a sheet of glass you can write on. Circle the bit of the lecture you didn't get, explain a bug to a friend, work through homework together, then wipe it clean.</p>
       <div class="btns">
         <a class="btn solid" data-store href="https://apps.microsoft.com/detail/9P292R9815NK">Get it on Microsoft Store</a>
         <a class="btn line" href="#how">See how it works</a>
       </div>
       <p class="small">Free for Windows 10 and 11. No account and no ads.</p>
+      <p class="draw-hint" aria-hidden="true">Go on, draw on this page.</p>
     </div>
   </div>
   <div class="wrap">
@@ -173,12 +203,13 @@ footer a{color:#fff;text-decoration:none}
           <rect x="56" y="56" width="640" height="500" rx="10" fill="#fff"/>
           <rect x="56" y="56" width="640" height="42" rx="10" fill="#F0F2F9"/>
           <rect x="56" y="86" width="640" height="12" fill="#F0F2F9"/>
-          <text x="80" y="83" class="code" fill="#5A6078">Lecture 6 · Optimisation.pdf</text>
-          <rect x="108" y="126" width="330" height="11" rx="5" fill="#D9DDEA"/>
-          <rect x="108" y="150" width="250" height="11" rx="5" fill="#E5E8F1"/>
+          <text x="80" y="83" class="code" fill="#5A6078">Lecture 6 · Maximum profit.pdf</text>
+          <text x="108" y="140" font-family="Archivo,sans-serif" font-size="24" font-weight="800" fill="#14151C">When is profit highest?</text>
+          <text x="108" y="166" font-family="Archivo,sans-serif" font-size="17" fill="#474C61">P(x) = −2x² + 40x − 50, where x is units sold</text>
+          <text x="672" y="528" text-anchor="end" font-family="Archivo,sans-serif" font-size="14" fill="#7A8099">units sold →</text>
           <line x1="108" y1="508" x2="664" y2="508" stroke="#9AA1B8" stroke-width="2"/>
           <line x1="108" y1="508" x2="108" y2="200" stroke="#9AA1B8" stroke-width="2"/>
-          <path d="M108 470 C 220 470, 270 232, 380 232 S 548 470, 664 330" fill="none" stroke="#2B45D9" stroke-width="4"/>
+          <path d="M108 480 C 230 150, 530 150, 652 480" fill="none" stroke="#2B45D9" stroke-width="4"/>
           <rect x="730" y="96" width="420" height="460" rx="10" fill="#1B1F36"/>
           <text x="752" y="128" class="code" fill="#8C93B5">shapes.py</text>
           <g id="codelines"></g>
@@ -192,7 +223,7 @@ footer a{color:#fff;text-decoration:none}
           <path id="h-arrow" d="M560 150 Q 510 160 462 206" fill="none" stroke="#E8392A" stroke-width="5" stroke-linecap="round"/>
           <path id="h-head" d="M476 186 L 462 206 L 486 202" fill="none" stroke="#E8392A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
           <text id="h-note" x="566" y="152" class="hand" font-size="38" fill="#E8392A">the max!</text>
-          <path id="h-under" d="M104 170 q 60 9 120 1 t 120 2 t 100 -1" fill="none" stroke="#0E8F5A" stroke-width="5" stroke-linecap="round"/>
+          <path id="h-under" d="M104 150 q 60 9 120 1 t 120 2 t 60 -1" fill="none" stroke="#0E8F5A" stroke-width="5" stroke-linecap="round"/>
           <g id="h-links" fill="none"></g>
           <g id="h-nodes"></g>
           <path id="h-check" d="M904 486 l 14 16 l 30 -38" fill="none" stroke="#7DA2FF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -210,19 +241,19 @@ footer a{color:#fff;text-decoration:none}
 
 <section class="band" id="how">
   <div class="wrap">
-    <h2>Three moves, and you know the whole app.</h2>
+    <h2><span class="mk" data-mk="circle" data-c="red">Three</span> steps. That is the whole app.</h2>
     <div class="steps">
       <article class="step">
         <svg id="v1" viewBox="0 0 320 190" aria-hidden="true"></svg>
-        <div><b>Press Alt + 1</b><h3>The glass comes down</h3><p>Pick up the pen and a clear sheet covers whatever you are looking at: a slide, a video, a website, your code. Nothing underneath moves.</p></div>
+        <div><b>Press Alt + 1</b><h3>Your screen turns to glass</h3><p>A clear sheet covers whatever is open: your lecturer's slides, a video tutorial, a website, your code. Nothing underneath changes.</p></div>
       </article>
       <article class="step">
         <svg id="v2" viewBox="0 0 320 190" aria-hidden="true"></svg>
-        <div><b>Draw, and keep working</b><h3>Your clicks pass through</h3><p>Pen, highlighter, shapes and text land on the glass. Where there is no ink, your mouse still reaches the app below.</p></div>
+        <div><b>Draw</b><h3>Mark it up, keep working</h3><p>Circle, underline, highlight, write a note. Wherever you haven't drawn, your mouse still works on the app underneath.</p></div>
       </article>
       <article class="step">
         <svg id="v3" viewBox="0 0 320 190" aria-hidden="true"></svg>
-        <div><b>Keep it or share it</b><h3>A board you can send</h3><p>Turn a sketch into a board you can save, theme and send, or open a room with a six-letter code and draw together.</p></div>
+        <div><b>Save or share</b><h3>Keep it, send it, or draw together</h3><p>Save what you drew, send it to a friend, or open a room with a short code so your study group draws on it with you.</p></div>
       </article>
     </div>
   </div>
@@ -231,15 +262,16 @@ footer a{color:#fff;text-decoration:none}
 <section class="band tint" id="diagrams">
   <div class="wrap split">
     <div class="copy">
-      <h2>Sketch the diagram. Hand in the real thing.</h2>
-      <p class="lead">Class, use case, sequence, activity, flowchart and database diagrams. Press Align and it lays itself out the way the notation reads, parents above children.</p>
+      <h2>Messy diagram in, <span class="mk" data-mk="circle" data-c="green">clean</span> diagram out.</h2>
+      <p class="lead">Taking a software or database course? Sketch a class diagram, a flowchart or a database, press Align, and it tidies itself up. Then save it in the format your course's software opens.</p>
       <ul>
-        <li>Exports the model, not a picture of it, so the file opens as an editable diagram in the tool your course uses.</li>
-        <li>Paste Python classes or an SQL schema and get the diagram drawn for you.</li>
-        <li>Generate Python classes or SQL tables back out of a finished diagram.</li>
+        <li>Opens in Visual Paradigm, draw.io, PlantUML and more as a diagram you can keep editing, not a flat picture.</li>
+        <li>Already wrote the code? Paste your Python classes or SQL tables and the diagram draws itself.</li>
+        <li>Or go the other way and turn a finished diagram into starter code.</li>
       </ul>
     </div>
-    <div class="card fig">
+    <div class="card fig has-note">
+      <div class="callout" style="top:-50px;right:70px">press Align and watch<svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true"><path d="M2 6 C 24 4, 36 14, 38 34" fill="none" stroke="#E8392A" stroke-width="3" stroke-linecap="round"/><path d="M30 26 L38 35 L43 24" fill="none" stroke="#E8392A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <svg id="dg" viewBox="0 0 640 400" role="img" aria-label="Three class boxes start scattered, the Align button is pressed, and they glide into a tidy hierarchy with inheritance arrows, then the diagram exports to five formats."></svg>
       <span class="pill" id="alignBtn">Align</span>
       <div class="chips" id="chips"><span class="chip">PlantUML</span><span class="chip">draw.io</span><span class="chip">Mermaid</span><span class="chip">XMI</span><span class="chip">Visual Paradigm</span><span class="chip">PNG and SVG</span></div>
@@ -250,16 +282,17 @@ footer a{color:#fff;text-decoration:none}
 <section class="band" id="physics">
   <div class="wrap split rev">
     <div class="copy">
-      <h2>Physics that agrees with your worked answer.</h2>
-      <p class="lead">Eight motions, each solved exactly as a formula of time, never stepped forward frame by frame. So the second decimal matches the one in your notebook.</p>
+      <h2>Check your physics homework by <span class="mk" data-mk="under" data-c="red">watching it move.</span></h2>
+      <p class="lead">Set up a thrown ball, a spring or a pendulum, change the numbers, and see what happens. It uses the same formulas as your textbook, so its answer matches yours down to the last decimal.</p>
       <ul>
-        <li>Straight line, free fall, thrown up, thrown at an angle, circular, inclined plane, spring and pendulum.</li>
-        <li>The pendulum is solved exactly at any amplitude. The usual small-angle formula is 7% out at 60°.</li>
-        <li>Pause, scrub the timeline, change a value and watch what moves.</li>
+        <li>Eight kinds of motion, from a falling stone to a swinging pendulum.</li>
+        <li>Pause it, slide back and forth in time, change a value and watch what changes.</li>
+        <li>Even a pendulum swung out wide is worked out exactly. The shortcut formula most textbooks use is 7% off at 60°.</li>
       </ul>
-      <p class="note">Try it here: this demo uses the same textbook formulas.</p>
+      <p class="note">The demo here is live: pick a motion and move the sliders.</p>
     </div>
-    <div class="card lab">
+    <div class="card lab has-note">
+      <div class="callout" style="top:-50px;left:18px"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M36 4 C 16 6, 8 16, 8 34" fill="none" stroke="#E8392A" stroke-width="3" stroke-linecap="round"/><path d="M2 26 L8 35 L15 27" fill="none" stroke="#E8392A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>this one is real, try it</div>
       <div class="modes" role="group" aria-label="Motion">
         <button type="button" data-m="proj" aria-pressed="true">Thrown at an angle</button>
         <button type="button" data-m="spring" aria-pressed="false">Spring</button>
@@ -273,29 +306,29 @@ footer a{color:#fff;text-decoration:none}
   </div>
 </section>
 
-<section class="band tint" id="rooms">
-  <div class="wrap split">
+<section class="band rooms-dark" id="rooms">
+  <canvas id="roomcv" aria-hidden="true"></canvas>
+  <div class="wrap">
     <div class="copy">
-      <h2>One board, every desk in the group.</h2>
-      <p class="lead">Host a board, read out the six-letter code, and up to eight people draw on it at once. You see their cursors move; they see yours.</p>
+      <h2>Study <span class="mk" data-mk="under" data-c="yellow">together</span>, on the same board.</h2>
+      <p class="lead">On a call with your study group? Open a room, read out the six-letter code, and up to eight of you draw on the same board at once. Everyone's cursor shows their name.</p>
       <ul>
-        <li>Everyone keeps their own zoom and scroll, so nobody drags the view out from under you.</li>
-        <li>The host can lock the board so only they can draw, or remove someone.</li>
-        <li>Hosting and joining are free, as often and as long as you like.</li>
+        <li>Everyone zooms and scrolls on their own, so nobody drags the view away from you.</li>
+        <li>The host can lock the board or remove someone.</li>
+        <li>Free, as often and for as long as you like.</li>
       </ul>
     </div>
-    <div class="card fig"><svg id="rm" viewBox="0 0 640 400" role="img" aria-label="A shared board where three people, each with their own coloured cursor and name, draw at the same time."></svg></div>
   </div>
 </section>
 
 <section class="band" id="graphs">
   <div class="wrap split rev">
     <div class="copy">
-      <h2>Type a formula. Turn it in your hands.</h2>
-      <p class="lead">Curves and 3D surfaces straight from what you type. Drag to rotate a surface; the height axis keeps its true values.</p>
+      <h2>Type an equation, <span class="mk" data-mk="under" data-c="green">see the graph.</span></h2>
+      <p class="lead">Type something like sin(x) · cos(y) and get the graph, flat or in 3D. Drag a 3D graph to turn it and see it from any side.</p>
       <ul>
-        <li>Graphs like 1/x and tan(x) break where they should, instead of drawing a false wall.</li>
-        <li>A formula is checked before it runs, so a board somebody sends you can't run anything.</li>
+        <li>Graphs like 1/x break where they really break, instead of drawing a fake line across the gap.</li>
+        <li>Safe to open: a board someone sends you can't run anything on your computer.</li>
       </ul>
     </div>
     <div class="fig"><canvas id="surf" aria-label="A rotating 3D surface of z equals sine x times cosine y"></canvas><span class="formula">z = sin(x) · cos(y)</span></div>
@@ -304,29 +337,29 @@ footer a{color:#fff;text-decoration:none}
 
 <section class="band tint" id="price">
   <div class="wrap">
-    <h2>Free to use. Pro removes the one limit.</h2>
+    <h2>Free. Pay once only if you want more.</h2>
     <div class="price">
       <div class="plan">
         <h3>DrawingGlass</h3>
         <div class="amt">Free</div>
         <ul>
           <li>Drawing over any app, and boards you can save and send</li>
-          <li>Every diagram type and every export</li>
-          <li>Physics practices and 2D and 3D graphs</li>
+          <li>Every diagram type, saved in every format</li>
+          <li>Physics demos and 2D and 3D graphs</li>
           <li>Study rooms of up to 8 people, as often as you like</li>
-          <li>AI help on a screen region, using your own Gemini key</li>
-          <li>Code generation from a diagram: unlimited for your first 14 days, then 5 a month</li>
+          <li>Ask AI about anything on your screen, with your own Google Gemini key</li>
+          <li>Turning diagrams into starter code: unlimited for your first 14 days, then 5 times a month</li>
         </ul>
       </div>
       <div class="plan pro">
         <h3>DrawingGlass Pro</h3>
-        <div class="amt">$9.99 <small>once</small></div>
+        <div class="amt"><span class="was"><span class="mk" data-mk="strike" data-c="red">$9.99</span></span><span class="now" id="nowPrice">$4.99</span><small>once</small></div>
         <ul>
-          <li>Unlimited code generation: Python classes and SQL tables from your diagrams</li>
+          <li>Turn diagrams into starter code as often as you like: Python classes and SQL tables</li>
           <li>One-time purchase on the Microsoft Store, no subscription</li>
           <li>Everything in Free</li>
         </ul>
-        <p class="fine">Launch offer: $4.99 for a limited time. Prices may differ by country; the Store shows yours.</p>
+        <p class="fine">Launch price for a limited time, then $9.99. Prices may differ by country; the Store shows yours.</p>
       </div>
     </div>
   </div>
@@ -416,8 +449,22 @@ function inherit(cx, cy, px, py) {
 /* ---------- hero ---------- */
 {
   const H = $('#hero-art');
-  const codes = [[160, '#C792EA'], [120, '#82AAFF'], [210, '#8C93B5'], [90, '#C3E88D'], [180, '#82AAFF'], [140, '#8C93B5'], [230, '#C792EA'], [100, '#C3E88D'], [190, '#8C93B5'], [130, '#82AAFF'], [170, '#C792EA'], [80, '#8C93B5']];
-  $('#codelines', H).innerHTML = codes.map(([w, c], i) => `<rect x="${i % 4 ? 776 : 752}" y="${150 + i * 30}" width="${w}" height="10" rx="5" fill="${c}" opacity=".55"/>`).join('');
+  const code = [
+    [['class ', '#C792EA'], ['Shape', '#FFCB6B'], [':', '#D6DAF0']],
+    [['    def ', '#C792EA'], ['area', '#82AAFF'], ['(self): ...', '#D6DAF0']],
+    [['', '#D6DAF0']],
+    [['class ', '#C792EA'], ['Circle', '#FFCB6B'], ['(Shape):', '#D6DAF0']],
+    [['    def ', '#C792EA'], ['__init__', '#82AAFF'], ['(self, r):', '#D6DAF0']],
+    [['        self.r = r', '#D6DAF0']],
+    [['    def ', '#C792EA'], ['area', '#82AAFF'], ['(self):', '#D6DAF0']],
+    [['        return ', '#C792EA'], ['3.14 * self.r ** 2', '#F78C6C']],
+    [['', '#D6DAF0']],
+    [['class ', '#C792EA'], ['Square', '#FFCB6B'], ['(Shape):', '#D6DAF0']],
+    [['    def ', '#C792EA'], ['__init__', '#82AAFF'], ['(self, side):', '#D6DAF0']],
+    [['        self.side = side', '#D6DAF0']]
+  ];
+  $('#codelines', H).innerHTML = code.map((parts, i) => `<text x="752" y="${162 + i * 30}" xml:space="preserve" font-family="Consolas,'Cascadia Mono',monospace" font-size="15" opacity=".8">` +
+    parts.map(([t, c]) => `<tspan fill="${c}">${t}</tspan>`).join('') + '</text>').join('');
   const nodes = [
     { name: 'Shape', rows: ['+ area()'], w: 150, h: 82, head: 42, from: [990, 400], to: [870, 170] },
     { name: 'Circle', rows: ['r: float'], w: 140, h: 82, head: 42, from: [770, 160], to: [780, 360] },
@@ -472,7 +519,11 @@ function inherit(cx, cy, px, py) {
 
 /* ---------- three steps ---------- */
 {
-  const win = `<rect x="40" y="34" width="240" height="140" rx="8" fill="#fff" stroke="#C9D0E8" stroke-width="2"/><rect x="40" y="34" width="240" height="24" rx="8" fill="#E4E8F6"/><rect x="62" y="76" width="140" height="9" rx="4" fill="#D9DDEA"/><rect x="62" y="96" width="100" height="9" rx="4" fill="#E5E8F1"/><rect x="62" y="116" width="170" height="9" rx="4" fill="#E5E8F1"/>`;
+  const win = `<rect x="40" y="34" width="240" height="140" rx="8" fill="#fff" stroke="#C9D0E8" stroke-width="2"/><rect x="40" y="34" width="240" height="24" rx="8" fill="#E4E8F6"/><rect x="40" y="50" width="240" height="8" fill="#E4E8F6"/>` +
+    `<text x="52" y="51" font-family="Archivo,sans-serif" font-size="11" fill="#5A6078">Week 4 · Derivatives.pdf</text>` +
+    `<text x="58" y="84" font-family="Archivo,sans-serif" font-size="15" font-weight="800" fill="#14151C">The chain rule</text>` +
+    `<text x="58" y="106" font-family="Archivo,sans-serif" font-size="12" fill="#474C61">(f(g(x)))′ = f′(g(x)) · g′(x)</text>` +
+    `<text x="58" y="126" font-family="Archivo,sans-serif" font-size="12" fill="#474C61">Example: (3x + 1)⁵</text>`;
   const v1 = $('#v1');
   v1.innerHTML = win + `<g id="v1g"><rect x="24" y="20" width="272" height="166" rx="10" fill="rgba(43,69,217,.10)" stroke="${COBALT}" stroke-width="3"/><rect id="v1s" x="0" y="20" width="44" height="166" fill="rgba(255,255,255,.7)" transform="skewX(-16)"/></g><text id="v1k" x="160" y="182" text-anchor="middle" class="code" fill="${COBALT}">Alt + 1</text>`;
   const g1 = $('#v1g', v1), s1 = $('#v1s', v1), k1 = $('#v1k', v1);
@@ -673,36 +724,109 @@ function inherit(cx, cy, px, py) {
   scene(cv, 1e9, (t, sec) => paint(sec), 1.2);
 }
 
-/* ---------- a shared room ---------- */
+/* ---------- a shared room, across the whole section ---------- */
 {
-  const svg = $('#rm');
-  const who = [
-    { n: 'Ana', c: RED, d: 'M120 300 L200 150 L290 300 Z', a: [.6, 2.6], w: 66 },
-    { n: 'Sam', c: GREEN, d: 'M350 170 q 20 -30 40 0 t 40 0 t 40 0 t 40 0', a: [1.2, 3.0], w: 60 },
-    { n: 'You', c: COBALT, d: 'M330 330 C 380 330, 410 300, 440 262', a: [2.6, 3.6], w: 60 }
+  const sec = $('#rooms'), cv = $('#roomcv'), cx = cv.getContext('2d');
+  const YEL = '#FFC83D', SKY = '#7DA2FF';
+  // Each person draws in a region to the right of the text (below it on a phone).
+  // Points are fractions of that region; 'h' is where the cursor waits off to the side.
+  const tri = [[.06, .92], [.56, .92], [.06, .5], [.06, .92]];
+  const ball = []; for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI * 2; ball.push([.14 + Math.cos(a) * .035, .44 + Math.sin(a) * .05]); }
+  const arrow = [[.82, .3], [.8, .4], [.72, .48], [.62, .56], [.5, .62]];
+  const tip = [[.54, .57], [.5, .62], [.56, .645]];
+  const people = [
+    { n: 'Ana', c: '#FF6B5B', strokes: [[tri, .4, 2.1], [ball, 2.3, 2.9]], h: [-.5, .7] },
+    { n: 'Sam', c: '#3DDC97', text: ['a = F / m', .52, .2, 2.6, 4.0], h: [1.1, -.1] },
+    { n: 'You', c: YEL, strokes: [[arrow, 4.2, 5.0], [tip, 5.05, 5.35]], h: [1.15, .9] },
+    { n: 'Maya', c: SKY, strokes: [[[[.5, .26], [.62, .28], [.74, .25], [.86, .27], [.95, .25]], 5.6, 6.3]], h: [-.6, .1] }
   ];
-  svg.innerHTML = `<defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#D3D8EA"/></pattern></defs>
-    <rect width="640" height="400" rx="10" fill="url(#dots)"/>
-    <rect x="16" y="14" width="200" height="34" rx="17" fill="${INK}"/><text x="116" y="36" text-anchor="middle" class="code" fill="#fff">Room K7Q2PX · 3 of 8</text>` +
-    who.map((p, i) => `<g transform="translate(${560 + i * 26} 31)"><circle r="15" fill="${p.c}" stroke="#fff" stroke-width="3"/><text y="5" text-anchor="middle" class="code" fill="#fff">${p.n[0]}</text></g>`).join('') +
-    who.map((p, i) => `<path id="rp${i}" d="${p.d}" fill="none" stroke="${p.c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`).join('') +
-    `<text id="rq" x="372" y="226" class="hand" font-size="34" fill="${GREEN}">a = F / m</text>` +
-    `<path id="rh" d="M424 266 L440 262 L436 278" fill="none" stroke="${COBALT}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` +
-    who.map((p, i) => `<g id="rc${i}"><path d="M0 0 L0 26 L7 19.5 L12 30 L16.5 28 L11.5 17.5 L21 17.5 Z" fill="${p.c}" stroke="#fff" stroke-width="2"/><rect x="20" y="24" rx="8" width="${p.w}" height="28" fill="${p.c}"/><text x="${20 + p.w / 2}" y="43" text-anchor="middle" class="tag">${p.n}</text></g>`).join('');
-  const paths = who.map((p, i) => $('#rp' + i, svg)), inks = paths.map(stroke), curs = who.map((p, i) => $('#rc' + i, svg));
-  const eq = $('#rq', svg), head = stroke($('#rh', svg));
-  const homes = [[60, 420], [660, 120], [460, 430]];
-  scene(svg, 8, t => {
-    const out = 1 - S(t, 7.0, 7.6);
-    who.forEach((p, i) => {
-      const d = S(t, p.a[0], p.a[1]), inn = S(t, p.a[0] - .6, p.a[0]);
-      inks[i](d * out);
-      const [x, y] = along(paths[i], d);
-      put(curs[i], L(homes[i][0], x, inn), L(homes[i][1], y, inn), inn * out);
+  let W = 0, H = 0, R = null, txtW = 0;
+  function region() {
+    const copy = $('.copy', sec).getBoundingClientRect(), box = sec.getBoundingClientRect();
+    if (W > 860) return { x: copy.right - box.left + 40, y: H * .14, w: W - (copy.right - box.left) - 80, h: H * .72 };
+    const top = copy.bottom - box.top + 30;
+    return { x: W * .06, y: top, w: W * .88, h: H - top - 40 };
+  }
+  function fit() {
+    const r = sec.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+    if (Math.round(r.width) === W && Math.round(r.height) === H) return;
+    W = Math.round(r.width); H = Math.round(r.height);
+    cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    R = region();
+  }
+  const P = ([u, v]) => [R.x + u * R.w, R.y + v * R.h];
+  function partial(pts, f) {
+    const q = pts.map(P), seg = []; let tot = 0;
+    for (let i = 1; i < q.length; i++) { const d = Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); seg.push(d); tot += d; }
+    let left = tot * C(f); const out = [q[0]];
+    for (let i = 1; i < q.length && left > 0; i++) {
+      const k = Math.min(1, left / seg[i - 1]); left -= seg[i - 1];
+      out.push([L(q[i - 1][0], q[i][0], k), L(q[i - 1][1], q[i][1], k)]);
+    }
+    return out;
+  }
+  function cursor(x, y, c, name, a) {
+    if (a <= 0) return;
+    cx.globalAlpha = a; cx.save(); cx.translate(x, y);
+    cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(0, 26); cx.lineTo(7, 19.5); cx.lineTo(12, 30); cx.lineTo(16.5, 28); cx.lineTo(11.5, 17.5); cx.lineTo(21, 17.5); cx.closePath();
+    cx.fillStyle = c; cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.fill(); cx.stroke();
+    cx.font = '700 14px Archivo, sans-serif'; const w = cx.measureText(name).width + 22;
+    cx.beginPath(); cx.roundRect(20, 24, w, 28, 8); cx.fill();
+    cx.fillStyle = '#0E1233'; cx.fillText(name, 31, 43); cx.restore(); cx.globalAlpha = 1;
+  }
+  function frame(t) {
+    fit(); cx.clearRect(0, 0, W, H);
+    const out = 1 - S(t, 8.6, 9.3);
+    // a faint dot grid, and the room's name tag, top right
+    cx.fillStyle = 'rgba(201,211,255,.13)';
+    for (let x = 12; x < W; x += 26) for (let y = 12; y < H; y += 26) cx.fillRect(x, y, 2, 2);
+    cx.font = '700 14px Archivo, sans-serif';
+    // on a phone the text fills the top, so the tag sits on the drawing area instead
+    const tag = 'Room K7Q2PX · 4 of 8', tw = cx.measureText(tag).width + 28, tx = W - tw - 24 - people.length * 24, ty = W > 860 ? 22 : R.y - 8;
+    cx.fillStyle = 'rgba(255,255,255,.1)'; cx.beginPath(); cx.roundRect(tx, ty, tw, 32, 16); cx.fill();
+    cx.fillStyle = '#fff'; cx.fillText(tag, tx + 14, ty + 21);
+    people.forEach((p, i) => {
+      const ax = tx + tw + 20 + i * 24, ay = ty + 16;
+      cx.fillStyle = p.c; cx.beginPath(); cx.arc(ax, ay, 12, 0, 7); cx.fill();
+      cx.strokeStyle = '#0E1233'; cx.lineWidth = 2.5; cx.stroke();
+      cx.fillStyle = '#0E1233'; cx.font = '800 12px Archivo, sans-serif'; cx.textAlign = 'center'; cx.fillText(p.n[0], ax, ay + 4.5); cx.textAlign = 'left';
     });
-    eq.style.opacity = S(t, 3.0, 3.5) * out;
-    head(S(t, 3.6, 3.9) * out);
-  }, 4.5);
+    cx.lineCap = 'round'; cx.lineJoin = 'round';
+    people.forEach(p => {
+      const home = P(p.h);
+      let pos = home, a0 = 99, a1 = 0;
+      cx.globalAlpha = out;
+      if (p.strokes) {
+        for (const [pts, s0, s1] of p.strokes) {
+          a0 = Math.min(a0, s0); a1 = Math.max(a1, s1);
+          const f = S(t, s0, s1);
+          if (f > 0) {
+            const q = partial(pts, f);
+            cx.strokeStyle = p.c; cx.lineWidth = 5; cx.beginPath(); q.forEach(([x, y], k) => k ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.stroke();
+            if (t < s1 + .15) pos = q[q.length - 1];
+          }
+          if (t < s0 && t > s0 - .7) pos = P(pts[0]);
+        }
+      } else {
+        const [str, u, v, s0, s1] = p.text; a0 = s0; a1 = s1;
+        cx.font = '700 ' + Math.max(34, Math.min(54, R.w * .09)) + 'px Caveat, cursive';
+        txtW = cx.measureText(str).width;
+        const [x, y] = P([u, v]), f = S(t, s0, s1);
+        cx.save(); cx.beginPath(); cx.rect(x - 4, y - 60, txtW * f + 6, 90); cx.clip();
+        cx.fillStyle = p.c; cx.fillText(str, x, y); cx.restore();
+        if (t > s0 - .7 && t < s1 + .15) pos = [x + txtW * f, y - 6];
+      }
+      cx.globalAlpha = 1;
+      // walk in from the side before drawing, drift a little after, leave at the end
+      const inn = S(t, a0 - .9, a0 - .1), back = S(t, a1 + .6, a1 + 1.6);
+      let x = L(home[0], pos[0], inn), y = L(home[1], pos[1], inn);
+      x = L(x, L(pos[0], home[0], .35), back); y = L(y, L(pos[1], home[1], .35), back);
+      cursor(x, y, p.c, p.n, Math.min(1, inn * 1.4) * out);
+    });
+  }
+  addEventListener('resize', () => { W = 0; if (RM) frame(7.5); });
+  document.fonts && document.fonts.ready.then(() => { W = 0; if (RM) frame(7.5); });
+  scene(sec, 9.6, frame, 7.5);
 }
 
 if (!RM) {
@@ -714,6 +838,174 @@ if (!RM) {
   };
   requestAnimationFrame(tick);
 }
+}
+</script>
+<script>
+{
+// Felt-tip marks: drawn once, as each one scrolls into view, then left on the page.
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS = 'http://www.w3.org/2000/svg';
+const COL = { red: '#E8392A', green: '#0E8F5A', yellow: '#FFC83D' };
+let seed = 7;
+const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+function shapeOf(kind, w, h) {
+  if (kind === 'circle') {
+    const cx = w / 2, cy = h / 2, rx = w / 2 + 14, ry = h / 2 + 6; let d = '';
+    for (let i = 0; i <= 44; i++) {
+      const a = -2.5 + i / 44 * Math.PI * 2.15, j = 1 + (rnd() - .5) * .05;
+      d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rx * j).toFixed(1) + ' ' + (cy + Math.sin(a) * ry * j).toFixed(1);
+    }
+    return [d];
+  }
+  if (kind === 'strike') return [`M-6 ${h * .66} Q ${w * .5} ${h * .5} ${w + 8} ${h * .34}`];
+  // below the descenders: a line through the tail of a 'g' reads as a strike, not a mark
+  const y = h * .98 + 5;
+  const one = `M-4 ${y} Q ${w * .25} ${y + 6} ${w * .5} ${y + 1} T ${w + 6} ${y - 2}`;
+  if (kind === 'under2') return [one, `M${w * .08} ${y + 9} Q ${w * .4} ${y + 13} ${w * .95} ${y + 6}`];
+  return [one];
+}
+const marks = [...document.querySelectorAll('.mk')].map(el => {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'mk-ink'); svg.setAttribute('aria-hidden', 'true');
+  el.append(svg);
+  return { el, svg, kind: el.dataset.mk, c: COL[el.dataset.c] || COL.red, drawn: false };
+});
+function lay(m) {
+  const w = m.el.offsetWidth, h = m.el.offsetHeight, pad = 30;
+  Object.assign(m.svg.style, { left: -pad + 'px', top: -pad + 'px', width: w + pad * 2 + 'px', height: h + pad * 2 + 'px' });
+  m.svg.setAttribute('viewBox', `${-pad} ${-pad} ${w + pad * 2} ${h + pad * 2}`);
+  const big = parseFloat(getComputedStyle(m.el).fontSize) > 50;
+  m.svg.innerHTML = shapeOf(m.kind, w, h).map(d => `<path d="${d}" stroke="${m.c}" stroke-width="${big ? 6 : 4.5}"/>`).join('');
+  m.svg.querySelectorAll('path').forEach((path, i) => {
+    const n = path.getTotalLength();
+    path.style.strokeDasharray = n + ' ' + n;
+    path.style.strokeDashoffset = m.drawn ? 0 : n;
+    path.style.transition = m.drawn || RM ? 'none' : `stroke-dashoffset .8s cubic-bezier(.5,0,.3,1) ${i * .35}s`;
+  });
+}
+function draw(m) {
+  m.drawn = true;
+  m.svg.querySelectorAll('path').forEach(path => { path.style.strokeDashoffset = 0; });
+  if (m.el.closest('.was')) { const now = document.getElementById('nowPrice'); if (now) now.classList.add('shown'); }
+}
+const seen = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  seen.unobserve(e.target);
+  const m = marks.find(k => k.el === e.target);
+  if (m) setTimeout(() => draw(m), 250); else e.target.classList.add('shown');
+}), { rootMargin: '0px 0px -18% 0px' });
+function layAll() { marks.forEach(lay); }
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+  layAll();
+  if (RM) { marks.forEach(draw); document.querySelectorAll('.callout').forEach(c => c.classList.add('shown')); return; }
+  marks.forEach(m => seen.observe(m.el));
+  document.querySelectorAll('.callout').forEach(c => seen.observe(c));
+});
+let rt = 0;
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layAll, 150); });
+}
+</script>
+<canvas id="glass-ink" aria-hidden="true"></canvas>
+<script>
+{
+// Ink on the glass, not on the page: strokes live in viewport coordinates, so scrolling
+// slides the page under them exactly as the app's overlay sits over a scrolling window.
+const cv = document.getElementById('glass-ink'), cx = cv.getContext('2d');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const INKS = ['#E8392A', '#0E8F5A', '#2B45D9', '#FFC83D'];
+const NO_DRAW = 'a,button,input,select,textarea,summary,label,[data-store]';
+const HOLD = 1400, FADE = 900;
+let W = 0, H = 0, dpr = 1, strokes = [], drops = [], rings = [], live = null, raf = 0, pick = 0, dragged = false;
+
+function size() {
+  dpr = window.devicePixelRatio || 1; W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); wake();
+}
+addEventListener('resize', size);
+
+function wake() { if (!raf) raf = requestAnimationFrame(frame); }
+
+function path(pts) {
+  cx.beginPath(); cx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+    cx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+  }
+  const l = pts[pts.length - 1]; cx.lineTo(l.x, l.y);
+}
+
+function splat(x, y) {
+  const c = INKS[pick++ % INKS.length];
+  if (RM) return;
+  rings.push({ x, y, c, t0: performance.now(), wob: Math.random() * 6 });
+  const n = 14 + (Math.random() * 8 | 0);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 3.5 + Math.random() * 9;
+    drops.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5,
+                 r: 2.2 + Math.random() * 4.6, c: Math.random() < .7 ? c : INKS[(Math.random() * 4) | 0],
+                 t0: performance.now() });
+  }
+  drops.push({ x, y, vx: 0, vy: 0, r: 8, c, t0: performance.now(), blot: true });
+  wake();
+}
+
+function frame(now) {
+  raf = 0; cx.clearRect(0, 0, W, H);
+  cx.lineCap = 'round'; cx.lineJoin = 'round';
+  strokes = strokes.filter(s => !s.done || now - s.done < HOLD + FADE);
+  for (const s of strokes) {
+    const a = s.done ? Math.min(1, Math.max(0, 1 - (now - s.done - HOLD) / FADE)) : 1;
+    if (s.pts.length < 2) continue;
+    cx.globalAlpha = a; cx.strokeStyle = '#fff'; cx.lineWidth = 9; path(s.pts); cx.stroke();
+    cx.strokeStyle = s.c; cx.lineWidth = 5; path(s.pts); cx.stroke();
+  }
+  rings = rings.filter(r => now - r.t0 < 750);
+  for (const r of rings) {
+    const p = (now - r.t0) / 750, e = 1 - (1 - p) ** 3, R = 8 + 46 * e;
+    cx.globalAlpha = 1 - p; cx.strokeStyle = r.c; cx.lineWidth = 5 * (1 - p) + .8;
+    cx.beginPath();
+    for (let k = 0; k <= 28; k++) {
+      const a = k / 28 * Math.PI * 2.15, rr = R + Math.sin(a * 3 + r.wob) * 2.2;
+      const px = r.x + Math.cos(a) * rr, py = r.y + Math.sin(a) * rr;
+      k ? cx.lineTo(px, py) : cx.moveTo(px, py);
+    }
+    cx.stroke();
+  }
+  drops = drops.filter(d => now - d.t0 < 1600);
+  for (const d of drops) {
+    const age = now - d.t0;
+    d.x += d.vx; d.y += d.vy; d.vx *= .88; d.vy = d.vy * .88 + .2;
+    const grow = d.blot ? Math.min(1, age / 120) : 1;
+    cx.globalAlpha = age < 1000 ? 1 : 1 - (age - 1000) / 600;
+    cx.fillStyle = d.c; cx.beginPath();
+    cx.ellipse(d.x, d.y, d.r * grow * 1.15, d.r * grow, d.vx * .08, 0, Math.PI * 2); cx.fill();
+  }
+  cx.globalAlpha = 1;
+  if (strokes.length || rings.length || drops.length) wake();
+}
+
+addEventListener('pointerdown', e => {
+  dragged = false;
+  if (e.button !== 0 || e.pointerType === 'touch' || e.target.closest(NO_DRAW)) return;
+  e.preventDefault();
+  live = { pts: [{ x: e.clientX, y: e.clientY }], c: INKS[pick % INKS.length], done: 0, x0: e.clientX, y0: e.clientY };
+});
+addEventListener('pointermove', e => {
+  if (!live) return;
+  const l = live.pts[live.pts.length - 1];
+  if (!dragged && Math.hypot(e.clientX - live.x0, e.clientY - live.y0) < 5) return;
+  if (!dragged) { dragged = true; strokes.push(live); document.body.classList.add('inking'); }
+  if (Math.hypot(e.clientX - l.x, e.clientY - l.y) >= 1.5) { live.pts.push({ x: e.clientX, y: e.clientY }); wake(); }
+});
+function lift() {
+  if (live && dragged) { live.done = performance.now(); pick++; wake(); }
+  live = null; document.body.classList.remove('inking');
+}
+addEventListener('pointerup', lift);
+addEventListener('pointercancel', lift);
+addEventListener('click', e => { if (!dragged) splat(e.clientX, e.clientY); dragged = false; });
+size();
 }
 </script>
 </body>
