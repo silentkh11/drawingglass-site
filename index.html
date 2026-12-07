@@ -8,7 +8,7 @@
 <meta property="og:title" content="DrawingGlass">
 <meta property="og:description" content="Draw on top of anything on your Windows screen: annotate lectures, sketch diagrams and export real UML, check physics answers, and share a board with your study group. Free on the Microsoft Store.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect x='2' y='2' width='26' height='26' rx='6' fill='%232B45D9'/%3E%3Cpath d='M8 19c4-8 7 3 14-6' fill='none' stroke='%23E8392A' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect x='2' y='2' width='26' height='26' rx='6' fill='%2314151C'/%3E%3Cpath d='M8 19c4-8 7 3 14-6' fill='none' stroke='%23FFC83D' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Caveat:wght@600;700&display=swap">
@@ -34,28 +34,36 @@ h2{font-size:clamp(30px,4.2vw,48px);font-weight:800}
 h3{font-size:22px;font-weight:700}
 p{margin:0}
 .lead{font-size:clamp(17px,1.9vw,20px);color:var(--muted);max-width:60ch}
-nav{position:sticky;top:0;z-index:20;background:var(--cobalt-d);color:#fff}
+nav{position:sticky;top:0;z-index:20;background:rgba(251,251,254,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:26px;height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-stretch:118%;font-size:19px;text-decoration:none}
 nav ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0}
-nav ul a{text-decoration:none;font-size:15px;opacity:.86}
+nav ul a{text-decoration:none;font-size:15px;opacity:.78}
 nav ul a:hover{opacity:1;text-decoration:underline;text-underline-offset:5px}
 .btn{white-space:nowrap;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none;border:2px solid transparent;transition:transform .15s,background .15s}
 .btn:hover{transform:translateY(-2px)}
-.btn.solid{background:#fff;color:var(--ink)}
-.btn.line{border-color:rgba(255,255,255,.7);color:#fff}
+.btn.solid{background:var(--ink);color:#fff}
+.final .btn.solid{background:#fff;color:var(--ink)}
+.btn.line{border-color:var(--ink);color:var(--ink)}
 .btn.soon{opacity:.85;cursor:default}.btn.soon:hover{transform:none}
 .btn.blue{background:var(--cobalt);color:#fff}
 nav .btn{min-height:40px;padding:0 18px;font-size:14.5px;margin-left:4px}
-a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #FFC83D;outline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+.final a:focus-visible,.rooms-dark a:focus-visible{outline-color:#FFC83D}
 @media(max-width:820px){nav ul{display:none}nav .btn{margin-left:auto}}
-.hero{background:var(--cobalt);color:#fff;padding-top:clamp(36px,5vw,64px);padding-bottom:0}
-.hero .lead{color:#DCE3FF}
+/* The top is a drawing surface over a lit screen: the board's dot grid, and soft colour
+   drifting behind the monitor the way a bright screen lights a desk. No flat colour field. */
+.hero{position:relative;overflow:hidden;color:var(--ink);padding-top:clamp(40px,6vw,80px);padding-bottom:0;background:#FBFBFE radial-gradient(circle,rgba(43,69,217,.13) 1.3px,transparent 1.6px) 0 0/26px 26px}
+.hero::before{content:"";position:absolute;left:50%;bottom:-12%;width:min(1500px,140vw);height:78%;transform:translateX(-50%);filter:blur(60px);opacity:.55;pointer-events:none;background:radial-gradient(closest-side,rgba(255,200,61,.75),transparent) 12% 60%/42% 70% no-repeat,radial-gradient(closest-side,rgba(232,57,42,.45),transparent) 82% 40%/40% 70% no-repeat,radial-gradient(closest-side,rgba(43,69,217,.55),transparent) 50% 90%/60% 70% no-repeat,radial-gradient(closest-side,rgba(14,143,90,.4),transparent) 35% 20%/35% 60% no-repeat;animation:glow 18s ease-in-out infinite alternate}
+@keyframes glow{to{transform:translateX(-50%) translateY(-4%) scale(1.06);background-position:22% 40%,70% 60%,40% 80%,50% 30%}}
+.hero>.wrap{position:relative;z-index:1}
+.hero .lead{color:var(--muted)}
 .hero-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:end}
 .hero-side{display:grid;gap:22px}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
-.small{font-size:14.5px;color:#C9D3FF}
-.stage{margin-top:clamp(32px,5vw,56px);border-radius:22px 22px 0 0;overflow:hidden;background:#0E1233;box-shadow:0 -1px 0 rgba(255,255,255,.2)}
+.small{font-size:14.5px;color:var(--muted)}
+.stage{margin-top:clamp(36px,5vw,64px);border-radius:24px 24px 0 0;overflow:hidden;background:var(--ink);padding:12px 12px 0;box-shadow:0 -24px 70px -30px rgba(20,21,40,.45),inset 0 0 0 1px rgba(255,255,255,.06)}
+.stage svg{border-radius:14px 14px 0 0}
 .stage svg{width:100%;height:auto}
 @media(max-width:760px){.hero-top{grid-template-columns:1fr}}
 .hand{font-family:"Caveat",cursive;font-weight:700}
@@ -124,10 +132,10 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"+";position:absolute;right:6px;top:14px;font-size:26px;color:var(--red)}
 details[open] summary::after{content:"\2212"}
 details p{padding:0 0 22px;color:var(--muted);max-width:70ch}
-.final{background:var(--cobalt);color:#fff;text-align:center}
-.final .lead{color:#DCE3FF;margin:18px auto 30px}
+.final{background:var(--ink);color:#fff;text-align:center}
+.final .lead{color:#B9BED3;margin:18px auto 30px}
 .final .btns{justify-content:center}
-footer{background:var(--cobalt-d);color:#C9D3FF;font-size:15px;padding:30px 0}
+footer{background:var(--ink);color:#A9AEC2;font-size:15px;padding:30px 0;border-top:1px solid rgba(255,255,255,.08)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
 footer a{color:#fff;text-decoration:none}
 /* The page is the glass: the pointer is a felt-tip, a click flicks ink, a drag writes on the
@@ -136,7 +144,7 @@ footer a{color:#fff;text-decoration:none}
 #glass-ink{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 body.inking{user-select:none;-webkit-user-select:none}
 @media(pointer:coarse){.draw-hint{display:none!important}}
-.draw-hint{font-family:"Caveat",cursive;font-weight:700;font-size:24px;color:#FFE08A;transform:rotate(-2deg);display:inline-block}
+.draw-hint{font-family:"Caveat",cursive;font-weight:700;font-size:25px;color:var(--red);transform:rotate(-2deg);display:inline-block}
 /* Felt-tip marks on the page: drawn once, as each heading scrolls into view. */
 .mk{position:relative;display:inline-block;white-space:nowrap}
 .mk-ink{position:absolute;pointer-events:none;overflow:visible;z-index:1;max-width:none}
@@ -158,7 +166,8 @@ body.inking{user-select:none;-webkit-user-select:none}
 .was{position:relative;display:inline-block;color:var(--muted);font-size:.62em}
 .now{font-family:"Caveat",cursive;font-weight:700;color:var(--red);font-size:1.25em;display:inline-block;transform:rotate(-5deg);margin:0 6px 0 10px;opacity:0;transition:opacity .5s .7s}
 .now.shown{opacity:1}
-@media(prefers-reduced-motion:reduce){.callout,.now{transition:none}}
+@media(prefers-reduced-motion:reduce){.callout,.now{transition:none}.hero::before{animation:none}}
+.mk[data-mk=hl]{isolation:isolate}.mk[data-mk=hl] .mk-ink{z-index:-1}
 /* Margin doodles: the board's dot grid behind each light section, and a canvas of faint
    felt-tip sketches that only ever draws in the space the content leaves empty. */
 .doodled{position:relative;background-image:radial-gradient(circle,rgba(43,69,217,.13) 1.3px,transparent 1.6px);background-size:26px 26px}
@@ -172,7 +181,7 @@ body.inking{user-select:none;-webkit-user-select:none}
 <nav aria-label="Main">
   <div class="wrap">
     <a class="brand" href="#top">
-      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="3" width="24" height="24" rx="5" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="2"/><path d="M8 19c4-8 7 3 14-6" fill="none" stroke="#E8392A" stroke-width="3.2" stroke-linecap="round"/></svg>
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="3" width="24" height="24" rx="6" fill="#14151C"/><path d="M8 19c4-8 7 3 14-6" fill="none" stroke="#FFC83D" stroke-width="3.2" stroke-linecap="round"/></svg>
       DrawingGlass
     </a>
     <ul>
@@ -188,7 +197,7 @@ body.inking{user-select:none;-webkit-user-select:none}
 
 <header class="hero band" id="top">
   <div class="wrap hero-top">
-    <h1>Draw on top of <span class="mk" data-mk="under" data-c="yellow">anything</span> on your screen.</h1>
+    <h1>Draw on top of <span class="mk" data-mk="circle" data-c="red">anything</span> on your <span class="mk" data-mk="hl" data-c="yellow">screen.</span></h1>
     <div class="hero-side">
       <p class="lead">Press one key and your screen turns into a sheet of glass you can write on. Circle the bit of the lecture you didn't get, explain a bug to a friend, work through homework together, then wipe it clean.</p>
       <div class="btns">
@@ -393,7 +402,7 @@ body.inking{user-select:none;-webkit-user-select:none}
 
 <section class="band final">
   <div class="wrap">
-    <h2>Put a sheet of glass on your screen.</h2>
+    <h2>Put a sheet of <span class="mk" data-mk="under" data-c="yellow">glass</span> on your screen.</h2>
     <p class="lead">Free on the Microsoft Store, for Windows 10 and 11.</p>
     <div class="btns"><a class="btn solid" data-store href="https://apps.microsoft.com/detail/9P292R9815NK">Get DrawingGlass</a></div>
   </div>
@@ -1163,6 +1172,7 @@ function shapeOf(kind, w, h) {
     }
     return [d];
   }
+  if (kind === 'hl') return [`M-6 ${h * .62} L ${w + 6} ${h * .56}`];
   if (kind === 'strike') return [`M-6 ${h * .66} Q ${w * .5} ${h * .5} ${w + 8} ${h * .34}`];
   // below the descenders: a line through the tail of a 'g' reads as a strike, not a mark
   const y = h * .98 + 5;
@@ -1181,7 +1191,9 @@ function lay(m) {
   Object.assign(m.svg.style, { left: -pad + 'px', top: -pad + 'px', width: w + pad * 2 + 'px', height: h + pad * 2 + 'px' });
   m.svg.setAttribute('viewBox', `${-pad} ${-pad} ${w + pad * 2} ${h + pad * 2}`);
   const big = parseFloat(getComputedStyle(m.el).fontSize) > 50;
-  m.svg.innerHTML = shapeOf(m.kind, w, h).map(d => `<path d="${d}" stroke="${m.c}" stroke-width="${big ? 6 : 4.5}"/>`).join('');
+  // a highlighter is a fat translucent stroke behind the words, not a line under them
+  const sw = m.kind === 'hl' ? h * .42 : big ? 6 : 4.5, op = m.kind === 'hl' ? .7 : 1;
+  m.svg.innerHTML = shapeOf(m.kind, w, h).map(d => `<path d="${d}" stroke="${m.c}" stroke-width="${sw}" stroke-opacity="${op}" stroke-linecap="${m.kind === 'hl' ? 'butt' : 'round'}"/>`).join('');
   m.svg.querySelectorAll('path').forEach((path, i) => {
     const n = path.getTotalLength();
     path.style.strokeDasharray = n + ' ' + n;
