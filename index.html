@@ -34,7 +34,9 @@ h2{font-size:clamp(30px,4.2vw,48px);font-weight:800}
 h3{font-size:22px;font-weight:700}
 p{margin:0}
 .lead{font-size:clamp(17px,1.9vw,20px);color:var(--muted);max-width:60ch}
-nav{position:sticky;top:0;z-index:20;background:rgba(251,251,254,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);border-bottom:1px solid var(--line)}
+nav{position:sticky;top:0;z-index:20;background:rgba(14,15,22,.84);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
+nav .btn.solid{background:#fff;color:var(--ink)}
+nav a:focus-visible,.hero a:focus-visible{outline-color:#FFC83D}
 nav .wrap{display:flex;align-items:center;gap:26px;height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-stretch:118%;font-size:19px;text-decoration:none}
 nav ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0}
@@ -53,16 +55,21 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 @media(max-width:820px){nav ul{display:none}nav .btn{margin-left:auto}}
 /* The top is a drawing surface over a lit screen: the board's dot grid, and soft colour
    drifting behind the monitor the way a bright screen lights a desk. No flat colour field. */
-.hero{position:relative;overflow:hidden;color:var(--ink);padding-top:clamp(40px,6vw,80px);padding-bottom:0;background:#FBFBFE radial-gradient(circle,rgba(43,69,217,.13) 1.3px,transparent 1.6px) 0 0/26px 26px}
-.hero::before{content:"";position:absolute;left:50%;bottom:-12%;width:min(1500px,140vw);height:78%;transform:translateX(-50%);filter:blur(60px);opacity:.55;pointer-events:none;background:radial-gradient(closest-side,rgba(255,200,61,.75),transparent) 12% 60%/42% 70% no-repeat,radial-gradient(closest-side,rgba(232,57,42,.45),transparent) 82% 40%/40% 70% no-repeat,radial-gradient(closest-side,rgba(43,69,217,.55),transparent) 50% 90%/60% 70% no-repeat,radial-gradient(closest-side,rgba(14,143,90,.4),transparent) 35% 20%/35% 60% no-repeat;animation:glow 18s ease-in-out infinite alternate}
+.hero{position:relative;overflow:hidden;color:#fff;padding-top:clamp(40px,6vw,80px);padding-bottom:0;background:#0E0F16 radial-gradient(circle,rgba(255,255,255,.07) 1.3px,transparent 1.6px) 0 0/26px 26px}
+.hero::before{content:"";position:absolute;left:50%;bottom:-12%;width:min(1500px,140vw);height:78%;transform:translateX(-50%);filter:blur(70px);opacity:.9;pointer-events:none;background:radial-gradient(closest-side,rgba(255,200,61,.75),transparent) 12% 60%/42% 70% no-repeat,radial-gradient(closest-side,rgba(232,57,42,.45),transparent) 82% 40%/40% 70% no-repeat,radial-gradient(closest-side,rgba(43,69,217,.55),transparent) 50% 90%/60% 70% no-repeat,radial-gradient(closest-side,rgba(14,143,90,.4),transparent) 35% 20%/35% 60% no-repeat;animation:glow 18s ease-in-out infinite alternate}
 @keyframes glow{to{transform:translateX(-50%) translateY(-4%) scale(1.06);background-position:22% 40%,70% 60%,40% 80%,50% 30%}}
 .hero>.wrap{position:relative;z-index:1}
-.hero .lead{color:var(--muted)}
+.hero .lead{color:#B9BED3}
+.hero .small{color:#8F95AD}
+.hero .btn.solid{background:#fff;color:var(--ink)}
+.hero .btn.line{border-color:rgba(255,255,255,.7);color:#fff}
+/* on dark glass the highlighter makes its words dark, the way a marker does on a slide */
+.hero .mk[data-mk=hl]{color:var(--ink)}
 .hero-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:end}
 .hero-side{display:grid;gap:22px}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
 .small{font-size:14.5px;color:var(--muted)}
-.stage{margin-top:clamp(36px,5vw,64px);border-radius:24px 24px 0 0;overflow:hidden;background:var(--ink);padding:12px 12px 0;box-shadow:0 -24px 70px -30px rgba(20,21,40,.45),inset 0 0 0 1px rgba(255,255,255,.06)}
+.stage{margin-top:clamp(36px,5vw,64px);border-radius:24px 24px 0 0;overflow:hidden;background:#22253A;padding:12px 12px 0;box-shadow:0 -10px 80px -10px rgba(125,162,255,.28),inset 0 0 0 1px rgba(255,255,255,.12)}
 .stage svg{border-radius:14px 14px 0 0}
 .stage svg{width:100%;height:auto}
 @media(max-width:760px){.hero-top{grid-template-columns:1fr}}
@@ -144,7 +151,7 @@ footer a{color:#fff;text-decoration:none}
 #glass-ink{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 body.inking{user-select:none;-webkit-user-select:none}
 @media(pointer:coarse){.draw-hint{display:none!important}}
-.draw-hint{font-family:"Caveat",cursive;font-weight:700;font-size:25px;color:var(--red);transform:rotate(-2deg);display:inline-block}
+.draw-hint{font-family:"Caveat",cursive;font-weight:700;font-size:25px;color:#FFC83D;transform:rotate(-2deg);display:inline-block}
 /* Felt-tip marks on the page: drawn once, as each heading scrolls into view. */
 .mk{position:relative;display:inline-block;white-space:nowrap}
 .mk-ink{position:absolute;pointer-events:none;overflow:visible;z-index:1;max-width:none}
@@ -181,7 +188,7 @@ body.inking{user-select:none;-webkit-user-select:none}
 <nav aria-label="Main">
   <div class="wrap">
     <a class="brand" href="#top">
-      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="3" width="24" height="24" rx="6" fill="#14151C"/><path d="M8 19c4-8 7 3 14-6" fill="none" stroke="#FFC83D" stroke-width="3.2" stroke-linecap="round"/></svg>
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3.5" y="3.5" width="23" height="23" rx="6" fill="#22253A" stroke="rgba(255,255,255,.3)"/><path d="M8 19c4-8 7 3 14-6" fill="none" stroke="#FFC83D" stroke-width="3.2" stroke-linecap="round"/></svg>
       DrawingGlass
     </a>
     <ul>
@@ -197,7 +204,7 @@ body.inking{user-select:none;-webkit-user-select:none}
 
 <header class="hero band" id="top">
   <div class="wrap hero-top">
-    <h1>Draw on top of <span class="mk" data-mk="circle" data-c="red">anything</span> on your <span class="mk" data-mk="hl" data-c="yellow">screen.</span></h1>
+    <h1>Draw on top of <span class="mk" data-mk="circle" data-c="glow">anything</span> on your <span class="mk" data-mk="hl" data-c="yellow">screen.</span></h1>
     <div class="hero-side">
       <p class="lead">Press one key and your screen turns into a sheet of glass you can write on. Circle the bit of the lecture you didn't get, explain a bug to a friend, work through homework together, then wipe it clean.</p>
       <div class="btns">
@@ -1160,7 +1167,7 @@ new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(setup, 200); }).obs
 // Felt-tip marks: drawn once, as each one scrolls into view, then left on the page.
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NS = 'http://www.w3.org/2000/svg';
-const COL = { red: '#E8392A', green: '#0E8F5A', yellow: '#FFC83D' };
+const COL = { red: '#E8392A', green: '#0E8F5A', yellow: '#FFC83D', glow: '#FF5A47' };
 let seed = 7;
 const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
 function shapeOf(kind, w, h) {
@@ -1172,7 +1179,8 @@ function shapeOf(kind, w, h) {
     }
     return [d];
   }
-  if (kind === 'hl') return [`M-6 ${h * .62} L ${w + 6} ${h * .56}`];
+  // tall enough to sit behind the whole word: on dark glass, letters the marker misses vanish
+  if (kind === 'hl') return [`M${h * .41 - 12} ${h * .6} L ${w - h * .41 + 12} ${h * .52}`];
   if (kind === 'strike') return [`M-6 ${h * .66} Q ${w * .5} ${h * .5} ${w + 8} ${h * .34}`];
   // below the descenders: a line through the tail of a 'g' reads as a strike, not a mark
   const y = h * .98 + 5;
@@ -1192,7 +1200,7 @@ function lay(m) {
   m.svg.setAttribute('viewBox', `${-pad} ${-pad} ${w + pad * 2} ${h + pad * 2}`);
   const big = parseFloat(getComputedStyle(m.el).fontSize) > 50;
   // a highlighter is a fat translucent stroke behind the words, not a line under them
-  const sw = m.kind === 'hl' ? h * .42 : big ? 6 : 4.5, op = m.kind === 'hl' ? .7 : 1;
+  const sw = m.kind === 'hl' ? h * .82 : big ? 6 : 4.5, op = 1;
   m.svg.innerHTML = shapeOf(m.kind, w, h).map(d => `<path d="${d}" stroke="${m.c}" stroke-width="${sw}" stroke-opacity="${op}" stroke-linecap="${m.kind === 'hl' ? 'butt' : 'round'}"/>`).join('');
   m.svg.querySelectorAll('path').forEach((path, i) => {
     const n = path.getTotalLength();
