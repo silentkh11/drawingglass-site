@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DrawingGlass Privacy Policy</title>
+<meta name="description" content="What DrawingGlass does with your data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect x='2' y='2' width='26' height='26' rx='6' fill='%232B45D9'/%3E%3Cpath d='M8 19c4-8 7 3 14-6' fill='none' stroke='%23E8392A' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<style>
+:root{color-scheme:light;--cobalt:#2B45D9;--cobalt-d:#1A2A8F;--tint:#EEF1FF;--ink:#14151C;--muted:#474C61;--line:#DCE0EE;--red:#E8392A}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.65 "Archivo",system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+nav{background:var(--cobalt-d);color:#fff}
+nav .wrap{display:flex;align-items:center;height:64px;gap:16px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-stretch:118%;font-size:19px;text-decoration:none;color:#fff}
+nav .back{margin-left:auto;color:#fff;font-size:15px}
+main{padding:48px 0 80px}
+h1,h2,h3{font-stretch:118%;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,46px);font-weight:800;margin:0 0 8px}
+h2{font-size:26px;font-weight:800;margin:44px 0 10px;padding-top:20px;border-top:2px solid var(--ink)}
+h3{font-size:19px;font-weight:700;margin:28px 0 6px}
+p,ul{margin:0 0 14px;max-width:68ch}
+ul{padding-left:22px}
+li{margin:6px 0}
+code{font:14.5px Consolas,"Cascadia Mono",monospace;background:var(--tint);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+a{color:var(--cobalt)}
+a:focus-visible{outline:3px solid #FFC83D;outline-offset:3px}
+footer{background:var(--cobalt-d);color:#C9D3FF;font-size:15px;padding:30px 0}
+footer a{color:#fff}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><div class="wrap">
+  <a class="brand" href="index.html"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="3" width="24" height="24" rx="5" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="2"/><path d="M8 19c4-8 7 3 14-6" fill="none" stroke="#E8392A" stroke-width="3.2" stroke-linecap="round"/></svg>DrawingGlass</a>
+  <a class="back" href="index.html">Back to the site</a>
+</div></nav>
+<main><div class="wrap">
+<h1>DrawingGlass Privacy Policy</h1>
+<p><b>Last updated: 6 December 2026</b></p>
+<p>This policy describes what DrawingGlass actually does with data, based on a direct read of the application source.</p>
+<h2>Who this is</h2>
+<p>DrawingGlass is developed by <b>Hamdan Khatib</b>. Contact for privacy questions: <b><a href="mailto:drawingglass.support123@gmail.com">drawingglass.support123@gmail.com</a></b>.</p>
+<h2>What DrawingGlass is</h2>
+<p>A Windows desktop application for drawing on screen, building diagrams, and collaborating with other people in real time. Most of it runs entirely on your device; a few features send data to external services, described exactly below.</p>
+<h2>Data DrawingGlass stores only on your device</h2>
+<p>The following never leaves your computer unless you explicitly use a collaboration or AI feature (both covered below):</p>
+<ul><li><b>Saved boards</b> — your drawings and diagrams, as <code>.draw</code> files in <code>%LOCALAPPDATA%\DrawingGlassData\saved_boards</code>.</li><li><b>Sticky notes</b> and <b>autosave/recovery snapshots</b> — same folder.</li><li><b>Crash logs</b> — tracebacks written to <code>crash_log.txt</code> in the same folder if the app fails unexpectedly. These stay on your device; DrawingGlass does not transmit crash reports anywhere.</li><li><b>App preferences</b> — your theme choice and chosen display name, stored in the standard Windows per-user settings store (<code>HKEY_CURRENT_USER\Software\DrawingGlass</code>).</li><li><b>Your free code-generation count</b> — the date you first ran the app and how many times you generated code this month, in the same settings store. It is used only to apply the free monthly allowance and is never sent anywhere.</li></ul>
+<p>Nothing above is analytics or telemetry. DrawingGlass does not include any third-party analytics, advertising, or tracking SDK.</p>
+<h2>Data sent to external services</h2>
+<h3>Live collaboration ("study rooms")</h3>
+<p>When you host or join a study room:</p>
+<ul><li>The app connects to a <b>Firebase</b> project (Google) to authenticate anonymously — no email address, password, or real name is collected — and to store room data (board contents, a six-character room code, and messages you explicitly send to another user's inbox).</li><li>While a room is active, your drawing strokes, cursor position, and the display name you set locally are relayed in real time through a <b>WebSocket server</b> (hosted on Render) to the other people in that room, so they can see what you draw and where your cursor is.</li><li>This data is visible to anyone else who joins the room using its code, for as long as the room exists. Room codes are not published or discoverable; anyone who has the code can join.</li><li>If you use "Close Room" or a host removes you, your connection to that room's data ends immediately.</li><li>Like any server, the relay sees the IP address you connect from. It uses it only to limit abuse (for example, how quickly one address can create rooms), holds it in memory only as long as those limits need it, and does not write it to a log or database. The hosting provider, Render, may keep its own standard connection logs.</li></ul>
+<h3>Sending a board to someone's inbox</h3>
+<p>When you send a board to another user, it is stored in the Firebase database under the display name you sent it to, until that person opens or deletes it.</p>
+<h3>Purchases (DrawingGlass Pro)</h3>
+<p>Pro is sold through the <b>Microsoft Store</b>. Microsoft handles payment, and DrawingGlass never sees your card or payment details. The app asks the Microsoft Store whether your Microsoft account owns Pro; it does not store any receipt or payment information itself.</p>
+<h3>AI Scanner (optional, requires your own API key)</h3>
+<p>If you enable the AI Scanner and provide your own Google Gemini API key:</p>
+<ul><li>The specific screen region you select is sent to <b>Google's Gemini API</b> for analysis (solving, tutoring, or debugging) or, for the <code>/imagine</code> command, image generation.</li><li>This is governed by Google's own privacy policy and terms for the Gemini API, since the request goes directly from your device to Google using your key — DrawingGlass does not see or store the response beyond displaying it to you.</li><li>This feature does nothing unless you turn it on and supply a key.</li></ul>
+<h3>Touchless gesture control (optional, camera access)</h3>
+<p>If you enable touchless control:</p>
+<ul><li>Your webcam feed is processed <b>entirely on your device</b> using MediaPipe to detect hand poses.</li><li><b>No video or image data is transmitted anywhere.</b> Only the resulting action (for example, "clear canvas" or "undo") is used internally by the app.</li><li>This feature is off by default and requires you to explicitly turn on the camera from the toolbar.</li><li>The first time you turn it on, the app downloads Google's MediaPipe hand model file from Google's servers. That download sends no data about you beyond what any download does (your IP address).</li></ul>
+<h2>Data shared with other people</h2>
+<p>The only person-to-person sharing DrawingGlass does is inside a study room you deliberately host or join, and inbox messages you deliberately send to another user's chosen display name. DrawingGlass does not share your data with advertisers or other third parties.</p>
+<h2>Your choices</h2>
+<ul><li>Everything under "stored only on your device" can be deleted by removing the <code>%LOCALAPPDATA%\DrawingGlassData</code> folder.</li><li>You can leave or close a study room at any time, which ends your data's presence in that session.</li><li>The AI Scanner and touchless control are both opt-in and can be left disabled entirely.</li></ul>
+<h2>Children's privacy</h2>
+<p>DrawingGlass is not directed at children under 13 and does not knowingly collect information from them.</p>
+<h2>Changes to this policy</h2>
+<p>If what the app collects or sends changes, this document will be updated to match, dated at the top.</p>
+<h2>Contact</h2>
+<p><b><a href="mailto:drawingglass.support123@gmail.com">drawingglass.support123@gmail.com</a></b></p>
+</div></main>
+<footer><div class="wrap"><a href="index.html">DrawingGlass</a></div></footer>
+</body>
+</html>
